@@ -3,13 +3,14 @@
  * climbs; wait too long and it resets. A higher combo makes coin drops
  * bigger (+10% per step, at most double), which rewards keeping up the pace.
  */
+import { GAME_CONFIG } from "@/game.config";
 
 /** Seconds you may wait between hits before the combo resets. */
-export const COMBO_WINDOW_SEC = 2.5;
+export const COMBO_WINDOW_SEC = GAME_CONFIG.rewards.comboWindowSec;
 /** Extra coins per combo step (0.1 = +10%). */
-export const COMBO_COIN_BONUS = 0.1;
+export const COMBO_COIN_BONUS = GAME_CONFIG.rewards.comboCoinBonus;
 /** Coin multiplier never goes above this. */
-export const COMBO_COIN_CAP = 2;
+export const COMBO_COIN_CAP = GAME_CONFIG.rewards.comboCoinCap;
 
 /**
  * Coin-drop multiplier for a combo count. A lone hit (combo 0 or 1) gives

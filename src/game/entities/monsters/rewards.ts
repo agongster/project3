@@ -6,15 +6,16 @@
  *  - how many coins a defeated monster drops
  *  - how likely it is to drop a heart (much likelier when the hero is hurt)
  */
+import { GAME_CONFIG } from "@/game.config";
 import type { MonsterDef, PetPerk } from "@/lib/game/catalog";
 import type { MonsterSpawn } from "@/lib/types";
 
 /** Usual chance that a defeated monster drops a heart. */
-export const HEART_DROP_CHANCE = 0.15;
+export const HEART_DROP_CHANCE = GAME_CONFIG.rewards.heartDropChance;
 /** Chance when the hero is low on health — the game helps you out. */
-export const LOW_HP_HEART_DROP_CHANCE = 0.6;
+export const LOW_HP_HEART_DROP_CHANCE = GAME_CONFIG.rewards.heartDropChanceWhenHurt;
 /** "Low on health" = this many half-hearts or fewer (two hearts). */
-export const LOW_HP_THRESHOLD = 4;
+export const LOW_HP_THRESHOLD = GAME_CONFIG.rewards.lowHealth;
 /** A "lucky" pet adds this many extra coins (inclusive range). */
 export const LUCKY_BONUS_COINS: readonly [number, number] = [1, 2];
 

@@ -12,6 +12,7 @@
  *   finisherOptions(finding)       the three answers, always in the same order for a finding
  *   recordCriticalFix(save, ...)   the save bookkeeping of a right pick (bonus XP, the counter)
  */
+import { GAME_CONFIG } from "@/game.config";
 import { ruleInfo } from "@/lib/analysis/rules";
 import { MONSTERS } from "@/lib/game/catalog";
 import { MAX_XP } from "@/lib/game/store";
@@ -21,9 +22,9 @@ import type { Finding, FindingCategory, MonsterKind, SaveData, Severity } from "
 // ───────────────────────────── Tuning ─────────────────────────────
 
 /** A right pick pays the monster's coin drop this many times over (2 = double coins). */
-export const CRITICAL_FIX_COIN_MULTIPLIER = 2;
+export const CRITICAL_FIX_COIN_MULTIPLIER = GAME_CONFIG.rewards.criticalSubdueCoinMultiplier;
 /** …and its XP this many times over (2 = double XP). */
-export const CRITICAL_FIX_XP_MULTIPLIER = 2;
+export const CRITICAL_FIX_XP_MULTIPLIER = GAME_CONFIG.rewards.criticalSubdueXpMultiplier;
 /** One right answer plus this many wrong ones. */
 const WRONG_OPTION_COUNT = 2;
 

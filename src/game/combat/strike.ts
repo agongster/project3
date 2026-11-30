@@ -8,6 +8,7 @@
  * Objects (bushes, pots) handle their own break effects, so they only get
  * the combo and a light shake from here.
  */
+import { GAME_CONFIG } from "@/game.config";
 import { uiSprite } from "@/game/art/ui";
 import type { SceneContext } from "../scenes/context";
 import type { HitSource, Hittable } from "./hittable";
@@ -39,7 +40,7 @@ export function strike(ctx: SceneContext, target: Hittable, opts: StrikeOptions)
   if (!target.alive) return;
   const canCrit = opts.canCrit ?? (opts.source === "weapon" || opts.source === "projectile");
   const crit = canCrit && Math.random() < ctx.stats.critChance;
-  const damage = crit ? opts.damage * 2 : opts.damage;
+  const damage = crit ? opts.damage * GAME_CONFIG.attack.criticalHitMultiplier : opts.damage;
   const angle = Math.atan2(target.y - opts.fromY, target.x - opts.fromX);
 
   target.takeHit({

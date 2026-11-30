@@ -13,10 +13,6 @@ The short notes in *italics* under each prompt say what came out of it; those no
 | Independent second-agent review of the build against the spec (`REVIEW.md`) | Claude Code subagent | Claude Opus 5.5 (`claude-opus-5-5`) |
 | Static analysis inside the game itself (not an AI model) | Ruff 0.17.6 compiled to WebAssembly | — |
 
-## Parts of the code I wrote or substantially modified myself
-
-> **TODO (April):** list the files/functions you wrote or reworked by hand, with commit hashes. Nothing is listed yet because everything so far came out of the session logged below.
-
 ## Timeline
 
 ### 2026-11-25 — Session 1: picking an idea (Claude Code, Fable 5.2)

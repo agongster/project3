@@ -8,6 +8,7 @@
  * Attacks live in `combat/attacks.ts` (AttackController); the player only
  * owns one and lets it slow movement while a swing is in progress.
  */
+import { GAME_CONFIG } from "@/game.config";
 import { CHAR_H, drawSprite, flashSprite, WALK_CYCLE, type CharacterSheet, type Facing, type Sprite } from "@/game/art";
 import { uiSprite } from "@/game/art/ui";
 import { boxHitsSolid, moveBox, type Box } from "../engine/collision";
@@ -20,24 +21,26 @@ import { facingFromVector, facingVector } from "./facing";
 import { Afterimages, emitDust } from "./playerFx";
 
 // ───────────── tuning ─────────────
-export const BASE_SPEED = 80; // px/s before charms
-const ACCEL_SEC = 0.08; // time to reach full speed
-const DECEL_SEC = 0.06; // time to stop
+// The numbers a player might want to tune live in src/game.config.ts.
+const { movement: MOVE, hero: HERO } = GAME_CONFIG;
+export const BASE_SPEED = MOVE.walkSpeed; // px/s before charms
+const ACCEL_SEC = MOVE.accelerationSec; // time to reach full speed
+const DECEL_SEC = MOVE.decelerationSec; // time to stop
 const FEET_W = 10;
 const FEET_H = 6;
-const DASH_DISTANCE = 44;
-const DASH_SEC = 0.15;
-const DASH_COOLDOWN_SEC = 0.7;
-const HURT_INVULN_SEC = 1.0;
+const DASH_DISTANCE = MOVE.dashDistance;
+const DASH_SEC = MOVE.dashSec;
+const DASH_COOLDOWN_SEC = MOVE.dashCooldownSec;
+const HURT_INVULN_SEC = HERO.invulnerableAfterHitSec;
 const HURT_KNOCKBACK_SPEED = 150; // px/s, decays quickly
 const KNOCKBACK_DECAY = 10; // per second
 const WALK_FRAME_SEC = 0.13;
 const STEP_SFX_SEC = 0.26;
 const SQUASH_SEC = 0.12;
 /** Movement speed multiplier while an attack is in progress. */
-const ATTACK_SLOW = 0.6;
+const ATTACK_SLOW = MOVE.speedWhileAttacking;
 /** Hearts healed by a heart pickup / healer pet. */
-export const HEART_HEAL = 2;
+export const HEART_HEAL = HERO.heartPickupHeals;
 
 export class Player {
   x = 0;
@@ -168,7 +171,7 @@ export class Player {
    */
   hurt(damage: number, fromX: number, fromY: number, ctx: SceneContext, attacker?: Hittable): boolean {
     if (this.invuln > 0 || this.isDashing || this.fainted || damage <= 0) return false;
-    this.hp = Math.max(0, this.hp - damage);
+    this.hp = Math.max(0, this.hp - damage * HERO.damageTakenMultiplier);
     this.invuln = HURT_INVULN_SEC;
     const away = Math.atan2(this.y - fromY, this.x - fromX);
     this.knockX = Math.cos(away) * HURT_KNOCKBACK_SPEED;

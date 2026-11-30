@@ -18,6 +18,7 @@
  * All randomness comes from the `rng` argument, so tests are reproducible and
  * the UI simply passes `Math.random`.
  */
+import { GAME_CONFIG } from "@/game.config";
 import { ALL_ITEMS, RARITIES, RARITY_INFO } from "@/lib/game/catalog";
 import type { ItemDef } from "@/lib/game/catalog";
 import { awardItem, hasCoins, spendCoins } from "@/lib/game/actions";
@@ -28,10 +29,10 @@ import type { ItemSlot, Rarity, SaveData } from "@/lib/types";
 // ───────────────────────────── Tuning ─────────────────────────────
 
 /** Price of one wish, in coins. */
-export const WISH_COST = 30;
+export const WISH_COST = GAME_CONFIG.wishingWell.wishCost;
 
 /** Price of a bundle of ten wishes: one wish free compared with 10 × WISH_COST. */
-export const WISH_TEN_COST = 270;
+export const WISH_TEN_COST = GAME_CONFIG.wishingWell.tenWishCost;
 
 /** How many wishes the bundle price covers. */
 export const WISH_BUNDLE_SIZE = 10;

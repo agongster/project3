@@ -1,26 +1,14 @@
 # Lintlands
 
-<!--
-APRIL — this top part of the README has to be written by you (assignment rule:
-"Write this yourself"). Replace this whole comment with your own words.
+Lintlands is a 2D pixel art dungeon crawler integrated with a user-provided Github repo. When first entering the game, the user can customize their character and supply a link to the github repo with the code they want to explore. The game then creates a world based on the code in the repo, using a static bug analyzer to find errors and style fixes in the code. The errors then generate as monsters that the user has to fight off, the functions are the different rooms, and there are NPC characters walking around, representing the different libraries. Each file is its own dungeon, and good code in a file is rewarded.
 
-The assignment asks the README to explain:
-  - what the project does
-  - how to use it
-  - which features you are most proud of
-  - how to run it locally
-  - how secrets (if any) are handled
-  - a brief summary of how you used AI, with citations for anything that
-    produced a substantial portion of the code
+To play the game, simply paste the link to the repository you wish to explore, modify your character as you wish, and walk through the different files. Fix all the errors found (or you can choose to ignore) by defeating all the monsters (bugs) in each file. 
 
-Facts you may need (commands, the env variable, the file map) are in the
-AI-generated section below — describe them in your own words up here.
-Also add: the deployed URL and the demo-video link once they exist.
--->
+The part I'm most proud of is the IDE paired with game rewards, my experience while playing it made me enjoy debugging the code and gain motivation to actually solve the bugs. 
 
-**TODO (April): write this section yourself.**
+To run it locally, see below instructions, which involves using Node and opening a localhost port. 
 
-Lintlands is a 2D pixel art dungeon crawler integrated with a user-provided Github repo. 
+Claude Fable 5.2 produced a substantial portion of the code, while I modified some game constants and prompted code reviews and game fixes. I used AI to help create SPECs, conduct code reviews, and develop the game. 
 
 ---
 
@@ -124,6 +112,7 @@ How it fits together: `src/lib/workspace/contract.ts` is the interface (`read`, 
 | Path | What lives there |
 |---|---|
 | `src/lib/types.ts` | Every data shape shared between modules. **Start reading here.** |
+| `src/game.config.ts` | The tuning numbers in one file: walking and dash speed, hero health, attack damage and cooldown multipliers, monster health and speed, rewards, wish cost. Change a number and save |
 | `src/lib/game/catalog.ts` | The design sheet: every item, monster, theme and character option as plain data |
 | `src/app/api/repo/route.ts`, `src/lib/repo/` | The backend endpoint and GitHub client; input parsing; file filtering |
 | `src/lib/analysis/` | Ruff rule → monster table (`rules.ts`), diagnostics → findings (`normalize.ts`), good-code grading (`quality.ts`), the per-file code outline (`outline.ts`), the offline demo (`demo.ts`) |

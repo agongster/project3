@@ -8,11 +8,13 @@
  *   - distances are in pixels (one tile = 16 px)
  *   - HP is counted in half-hearts (the player starts with 10 = five hearts)
  */
+import { GAME_CONFIG, scaled } from "@/game.config";
 import type { ItemSlot, MonsterKind, Rarity, Severity, ThemeId } from "@/lib/types";
 
 export const TILE = 16;
 export const MAX_CHARMS = 2;
-export const BASE_MAX_HP = 10;
+/** Starting health; set in src/game.config.ts. */
+export const BASE_MAX_HP = GAME_CONFIG.hero.startingHealth;
 
 // ──────────────────────────── Rarity ────────────────────────────
 
@@ -114,7 +116,8 @@ export interface TrailDef extends ItemBase {
 
 export type ItemDef = WeaponDef | CharmDef | HatDef | PetDef | TrailDef;
 
-export const WEAPONS: WeaponDef[] = [
+/** Each weapon as designed, before the multipliers of src/game.config.ts. */
+const WEAPON_SHEET: WeaponDef[] = [
   { id: "twig", slot: "weapon", rarity: "common", starter: true, name: "Trusty Twig", blurb: "Every great debugger starts with a stick.", style: "swing", damage: 1, cooldownMs: 280, range: 20, knockback: 6 },
   { id: "bugNet", slot: "weapon", rarity: "common", name: "Bug Net", blurb: "Huge swoosh. Catches bugs. Literally.", style: "swing", damage: 1, cooldownMs: 320, range: 30, knockback: 4 },
   { id: "keyboard", slot: "weapon", rarity: "common", name: "Clacky Keyboard", blurb: "Mechanical switches. Maximum bonk.", style: "slam", damage: 2, cooldownMs: 520, range: 22, knockback: 10 },
@@ -130,6 +133,15 @@ export const WEAPONS: WeaponDef[] = [
   { id: "zenStaff", slot: "weapon", rarity: "legendary", name: "Staff of Zen", blurb: "Beautiful is better than ugly.", style: "nova", damage: 3, cooldownMs: 480, range: 56, knockback: 12 },
   { id: "goldenDuck", slot: "weapon", rarity: "legendary", name: "Golden Duck", blurb: "The quack heard around the codebase.", style: "boomerang", damage: 4, cooldownMs: 420, range: 110, knockback: 8 },
 ];
+
+/** The weapons the game uses: the sheet above, scaled by GAME_CONFIG.attack. */
+export const WEAPONS: WeaponDef[] = WEAPON_SHEET.map((weapon) => ({
+  ...weapon,
+  damage: scaled(weapon.damage, GAME_CONFIG.attack.damageMultiplier, 1),
+  cooldownMs: scaled(weapon.cooldownMs, GAME_CONFIG.attack.cooldownMultiplier, 1),
+  range: scaled(weapon.range, GAME_CONFIG.attack.rangeMultiplier, 1),
+  knockback: scaled(weapon.knockback, GAME_CONFIG.attack.knockbackMultiplier),
+}));
 
 export const CHARMS: CharmDef[] = [
   { id: "hotCoffee", slot: "charm", rarity: "common", name: "Hot Coffee", blurb: "+15% move speed. Jittery but effective.", effect: "speed", value: 0.15 },
@@ -224,7 +236,8 @@ export interface MonsterDef {
   blurb: string;
 }
 
-export const MONSTERS: Record<MonsterKind, MonsterDef> = {
+/** Each monster as designed, before the multipliers of src/game.config.ts. */
+const MONSTER_SHEET: Record<MonsterKind, MonsterDef> = {
   dustBunny: { kind: "dustBunny", name: "Dust Bunny", severity: "minion", archetype: "hopper", hp: 2, speed: 22, touchDamage: 1, coins: [2, 4], xp: 5, size: 16, blurb: "Gathers wherever unused imports and variables are left lying around." },
   todoMite: { kind: "todoMite", name: "Todo Mite", severity: "minion", archetype: "skitter", hp: 1, speed: 48, touchDamage: 0, coins: [3, 6], xp: 5, size: 16, blurb: "Feeds on TODO comments. Promises it will leave 'later'." },
   echoBat: { kind: "echoBat", name: "Echo Bat", severity: "minion", archetype: "flutter", hp: 2, speed: 34, touchDamage: 1, coins: [2, 5], xp: 6, size: 16, blurb: "Repeats itself. Repeats itself. Lives in redundant code." },
@@ -237,6 +250,21 @@ export const MONSTERS: Record<MonsterKind, MonsterDef> = {
   evalSerpent: { kind: "evalSerpent", name: "Eval Serpent", severity: "boss", archetype: "boss", hp: 39, speed: 34, touchDamage: 2, coins: [30, 40], xp: 50, size: 32, blurb: "Will happily execute anything you feed it." },
   glitchKing: { kind: "glitchKing", name: "Glitch King", severity: "boss", archetype: "boss", hp: 36, speed: 30, touchDamage: 2, coins: [30, 40], xp: 50, size: 32, blurb: "Rules over code that does not even parse." },
 };
+
+/** One monster with GAME_CONFIG.monsters and GAME_CONFIG.rewards applied. */
+function tuned(monster: MonsterDef): MonsterDef {
+  const { monsters, rewards } = GAME_CONFIG;
+  return {
+    ...monster,
+    hp: scaled(monster.hp, monsters.healthMultiplier, 1),
+    speed: monster.speed * monsters.speedMultiplier,
+    coins: [scaled(monster.coins[0], rewards.coinMultiplier), scaled(monster.coins[1], rewards.coinMultiplier)],
+    xp: scaled(monster.xp, rewards.xpMultiplier),
+  };
+}
+
+/** The monsters the game uses: the sheet above, tuned. */
+export const MONSTERS = Object.fromEntries(Object.entries(MONSTER_SHEET).map(([kind, monster]) => [kind, tuned(monster)])) as Record<MonsterKind, MonsterDef>;
 
 // ───────────────────────── Scenery themes ───────────────────────
 

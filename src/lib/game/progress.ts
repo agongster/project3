@@ -9,6 +9,7 @@
  * Also home to the small helpers that read and write one repo's progress
  * inside a save, because "which repo progress do we keep?" is a progress rule.
  */
+import { GAME_CONFIG } from "@/game.config";
 import { BASE_MAX_HP, LEVEL_TITLES, LEVEL_XP, STARTER_WEAPON, getItem, getWeapon } from "@/lib/game/catalog";
 import type { CharmDef, PetPerk, WeaponDef } from "@/lib/game/catalog";
 import type { AnalyzedFile, Finding, RepoAnalysis, RepoProgress, SaveData } from "@/lib/types";
@@ -17,13 +18,13 @@ import { isTrivialInit } from "@/lib/worldgen/regions";
 // ───────────────────────────── Tuning ─────────────────────────────
 
 /** Coins closer than this many pixels fly to the player (before charms). About 1.75 tiles. */
-export const BASE_MAGNET_RADIUS = 28;
+export const BASE_MAGNET_RADIUS = GAME_CONFIG.rewards.coinMagnetRadius;
 
 /** Reaching each of these levels permanently adds one heart, so levelling up feels tangible. */
 export const BONUS_HEART_LEVELS: readonly number[] = [3, 6, 9];
 
 /** One heart = two half-hearts (HP is counted in half-hearts everywhere). */
-export const HP_PER_BONUS_HEART = 2;
+export const HP_PER_BONUS_HEART = GAME_CONFIG.hero.healthPerBonusHeart;
 
 /**
  * How many repos' progress a save remembers. Each repo stores every defeated

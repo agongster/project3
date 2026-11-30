@@ -29,6 +29,7 @@
  *    refilled (`opened` is kept): one chest per building, ever.
  * 5. **No penalty.** New bugs cost nothing; coins already paid stay paid.
  */
+import { GAME_CONFIG } from "@/game.config";
 import { MONSTERS } from "@/lib/game/catalog";
 import { aliveFindings, getProgress, levelForXp, withRepoProgress } from "@/lib/game/progress";
 import { MAX_COINS, MAX_PAID_FIXES, MAX_XP } from "@/lib/game/store";
@@ -36,9 +37,9 @@ import type { Finding, RepoProgress, SaveData } from "@/lib/types";
 import type { ForgeReport } from "@/lib/workspace/contract";
 
 /** A real fix pays this many times the most coins its monster can drop in a fight. */
-export const FIX_COIN_MULTIPLIER = 2;
+export const FIX_COIN_MULTIPLIER = GAME_CONFIG.rewards.fixCoinMultiplier;
 /** A real fix pays this many times the XP its monster gives in a fight. */
-export const FIX_XP_MULTIPLIER = 2;
+export const FIX_XP_MULTIPLIER = GAME_CONFIG.rewards.fixXpMultiplier;
 
 /** What one forge paid (all zero / empty when it paid nothing). */
 export interface ForgePayout {

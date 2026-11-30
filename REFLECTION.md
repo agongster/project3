@@ -1,11 +1,7 @@
 # Reflection
 
-<!--
-APRIL: this file is intentionally empty.
+At a high level, I began with project ideation. I had a vague direction for what I wanted in this project: a visualizer of some user data, whether it be files or code or documents, but gamified. I knew I wanted something playable, and cozy 2D pixel art to match the style of my project 2 game. From there, I had a couple of different directions but wasn't sure how feasible each one was: the first was a Google Drive visualizer, some way of allowing the user to explore all their different drive files. The second was a Github repository explorer, and the third just using Google Docs. For both the first and third option, I realized I would have to spend substantially more effort in retrieving the API and permissions to access the user's Google Drive, whereas the Github repository was much more feasible, so I went in that direction. From there, I generated a SPEC with the qualifications that I wanted, and after reviewing and making sure it matched and made sense, I had an agent reference the code and develop from there. 
 
-The assignment says the reflection must be written by you, without AI — no AI
-outline, no AI clean-up. The questions to answer are in the "Reflection"
-section of https://www.cs.cmu.edu/~113/project3.html (about 250–750 words).
+While I typically do my work in the IDE, this time much of the prompting was done in the Claude desktop app, and I used the Fable 5.2 model, as I had a higher bar for this project compared to typical homeworks, and I happened to know someone who gave me access. One issue I ran into was that there were initially certain design decisions that didn't quite match what I envisioned. For one, the monsters felt disconnected from bugs in the code, and instead of feeling like I was debugging, it felt like I was just playing a dungeon crawler that happened to have names matching that of the repository I put in. So from there, I realized I needed some sort of IDE functionality that allowed the user to actually edit and change the code. So I suppose rather than AI making a mistake necessarily, the initial prototypes it developed allowed me to realize what should be changed and iterate accordingly.
 
-Delete this comment when you write it.
--->
+A big thing I feel that changed this time around is that I have a clearer process for the way I approach creating a project, and I've also gained familiarity with certain practices that can help with agentic coding. For one, I started using subagents in this project (and many of them), which seemed to parallelize the work much better and allowed me to keep track of what the different agents were doing and tasked with completing. Given more time, I think I would like to add multiplayer functionality into the game, so that people can collaborate on debugging. 
