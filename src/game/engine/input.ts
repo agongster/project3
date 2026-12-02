@@ -8,13 +8,13 @@
  * Two kinds of question:
  *   held(action)    – is any key for it down right now (movement, auto-attack)
  *   pressed(action) – did it go down since the previous simulation step
- *                     (one-shot things: interact, dash, menu)
+ *                     (one-shot things: interact, dash, potion, menu)
  *
  * While the game is paused (an overlay is open) key presses are ignored and
  * never `preventDefault`ed, so the HTML overlay gets the keyboard to itself.
  */
 
-export type Action = "up" | "down" | "left" | "right" | "attack" | "dash" | "interact" | "menu" | "map";
+export type Action = "up" | "down" | "left" | "right" | "attack" | "dash" | "interact" | "potion" | "menu" | "map";
 
 /** `KeyboardEvent.code` → action. Codes are layout-independent (WASD stays WASD on AZERTY). */
 const KEY_BINDINGS: Record<string, Action> = {
@@ -34,6 +34,7 @@ const KEY_BINDINGS: Record<string, Action> = {
   KeyE: "interact",
   Enter: "interact",
   NumpadEnter: "interact",
+  KeyQ: "potion", // drinks a Health Potion (src/game/entities/supplies.ts)
   Escape: "menu",
   Tab: "menu",
   KeyM: "map",

@@ -29,7 +29,7 @@ import { OverlayHost } from "@/components/overlays/OverlayHost";
 import type { OverlayContext, OverlayRequest } from "@/components/overlays/types";
 import { Hud } from "@/components/hud/Hud";
 import { createFeed } from "@/components/hud/feed";
-import { createStore, getProgress, markTaught, repoHealth, wasTaught, type QuestNewsItem } from "@/lib/game";
+import { createStore, freeRestock, getProgress, markTaught, repoHealth, wasTaught, type QuestNewsItem } from "@/lib/game";
 import { useStore } from "@/lib/game/useStore";
 import type { RepoAnalysis, SaveData, Store } from "@/lib/types";
 import type { Workspace } from "@/lib/workspace";
@@ -150,6 +150,12 @@ export function GameScreen({ loaded, services, onExit }: Props) {
     if (event.type === "squashed" && !wasTaught(save.get(), "subdued")) {
       save.set((current) => markTaught(current, "subdued"));
       teachSubdued(feed);
+    }
+    // A purified dungeon: the market stall puts new things on its shelf, for free.
+    if (event.type === "purified") {
+      const before = save.get();
+      save.set(freeRestock);
+      if (save.get() !== before) feed.toast({ text: "The market stall has new stock!", tone: "info", icon: { type: "star" } });
     }
   }
 

@@ -25,7 +25,7 @@ const MINI_MARGIN = 4;
 const REGION_TINTS = ["#ffd36b", "#8fd3ff", "#ff9ebb", "#b9f18c", "#c9a2ff", "#ffb07a"];
 /** Quiet dungeons are cyan: the colour of a subdued monster's glowing line, still waiting for a fix. */
 const STATUS_COLORS: Record<BuildingStatus, string> = { cursed: "#ff4d6d", quiet: "#6fe3ff", treasure: "#ffd23f", claimable: "#ffd23f", done: "#5ee38a" };
-const LANDMARKS: ReadonlySet<PropKind> = new Set<PropKind>(["well", "wardrobe", "board", "fountain"]);
+const LANDMARKS: ReadonlySet<PropKind> = new Set<PropKind>(["well", "wardrobe", "stall", "board", "fountain"]);
 /** Region names on the big map float this many px above the region. */
 const REGION_LABEL_RAISE = 10;
 const PANEL_FILL = "rgba(22, 16, 44, 0.62)";

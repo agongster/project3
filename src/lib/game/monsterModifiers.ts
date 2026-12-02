@@ -99,8 +99,11 @@ export function modifierOf(finding: Pick<Finding, "id" | "code" | "monster">, ch
   return allowed[Math.min(allowed.length - 1, Math.floor(random() * allowed.length))];
 }
 
-/** A modified health value: rounded, never below 1. */
+/** No modifier takes a monster below this health, so every monster survives a first weak blow (see Monster.damageTaken). */
+export const MIN_MODIFIED_HP = 2;
+
+/** A modified health value: rounded, never below MIN_MODIFIED_HP (or the species' own health, if that is less). */
 export function modifiedHp(baseHp: number, modifier: ModifierId | null): number {
   if (!modifier) return baseHp;
-  return Math.max(1, Math.round(baseHp * MODIFIERS[modifier].hp));
+  return Math.max(Math.min(MIN_MODIFIED_HP, baseHp), Math.round(baseHp * MODIFIERS[modifier].hp));
 }

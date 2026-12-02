@@ -12,6 +12,7 @@
  * Nothing here changes a save. All game rules are pure functions in
  * actions.ts, gacha.ts and loot.ts; this file only creates, loads and stores.
  */
+import { GAME_CONFIG } from "@/game.config";
 import {
   ALL_ITEMS,
   BACK_ITEMS,
@@ -37,7 +38,7 @@ import { HEALTH_MILESTONES, MAX_SAVED_REPOS } from "@/lib/game/progress";
 import { sanitizeEngravings } from "@/lib/game/engraving";
 import { sanitizeRepoQuests, sanitizeWorkshop } from "@/lib/game/questsSave";
 import { sanitizeTaught } from "@/lib/game/lessons";
-import type { CharacterLook, EquippedItems, ItemSlot, RepoProgress, SaveData, Store, ThemeId } from "@/lib/types";
+import type { CharacterLook, EquippedItems, ItemSlot, RepoProgress, SaveData, ShopSave, Store, ThemeId } from "@/lib/types";
 
 // ─────────────────────────── Constants ───────────────────────────
 
@@ -339,6 +340,29 @@ function sanitizeRepos(raw: unknown): Record<string, RepoProgress> {
 }
 
 /**
+ * What was bought at the market stall (src/lib/game/shop.ts): supplies no
+ * higher than their carry limits, training tiers no higher than the last
+ * tier, and only owned items marked as sold from the shelf. Undefined for a
+ * save that never used the stall, so older saves come back unchanged.
+ */
+function sanitizeShop(raw: unknown, owned: readonly string[]): ShopSave | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  const shop = asRecord(raw);
+  const training = asRecord(shop.training);
+  const limits = GAME_CONFIG.shop;
+  const tier = (value: unknown) => toInt(value, 0, 0, limits.trainingCosts.length);
+  return {
+    potions: toInt(shop.potions, 0, 0, limits.potionCarryLimit),
+    feathers: toInt(shop.feathers, 0, 0, limits.featherCarryLimit),
+    training: { vitality: tier(training.vitality), keenEye: tier(training.keenEye), quickFeet: tier(training.quickFeet) },
+    stockSeed: toCounter(shop.stockSeed),
+    sold: toStringList(shop.sold)
+      .filter((id) => owned.includes(id))
+      .slice(-limits.stockSize),
+  };
+}
+
+/**
  * Turns ANY value into a valid save, and never throws.
  *
  * Missing or malformed fields get their default; unknown item ids are dropped;
@@ -356,6 +380,7 @@ export function sanitizeSave(raw: unknown): SaveData {
     const engravings = sanitizeEngravings(save.engravings, owned);
     const workshop = sanitizeWorkshop(save.workshop);
     const taught = sanitizeTaught(save.taught);
+    const shop = sanitizeShop(save.shop, owned);
     return {
       version: 1,
       created: toBool(save.created, false),
@@ -378,6 +403,8 @@ export function sanitizeSave(raw: unknown): SaveData {
       ...(workshop && { workshop }),
       // Added with the fight-then-fix rule: only present once a lesson was taught.
       ...(taught && { taught }),
+      // Added with the market stall: only present once something was bought or restocked there.
+      ...(shop && { shop }),
       stats: {
         bugsSquashed: toCounter(stats.bugsSquashed),
         chestsOpened: toCounter(stats.chestsOpened),

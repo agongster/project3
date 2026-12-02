@@ -15,7 +15,8 @@ import { ScreenLayer } from "./ScreenLayer";
 const PIECE_COUNT = 70;
 /** Long enough for the slowest piece (max delay + max duration) to land. */
 const CONFETTI_MS = 4200;
-const COLORS = ["#ffc93c", "#ff8fab", "#7ec850", "#6ec6ff", "#c77dff", "#fff4d9", "#e5484d"];
+/** The party palette (gold, rose, leaf, sky, epic purple, cream, berry); the victory fireworks use it too. */
+export const PARTY_COLORS = ["#ffc93c", "#ff8fab", "#7ec850", "#6ec6ff", "#c77dff", "#fff4d9", "#e5484d"];
 /** Same seed every time: the layout is decorative, it doesn't need to differ. */
 const SEED = 113;
 
@@ -35,7 +36,7 @@ function makePieces(): Piece[] {
   return Array.from({ length: PIECE_COUNT }, () => ({
     left: `${Math.round(rng() * 100)}%`,
     size: rng() < 0.3 ? 8 : 4 + Math.floor(rng() * 2) * 2,
-    color: COLORS[Math.floor(rng() * COLORS.length)],
+    color: PARTY_COLORS[Math.floor(rng() * PARTY_COLORS.length)],
     delay: `${(rng() * 1.2).toFixed(2)}s`,
     duration: `${(2 + rng() * 1.2).toFixed(2)}s`,
     drift: `${Math.round((rng() - 0.5) * 160)}px`,

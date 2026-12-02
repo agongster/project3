@@ -2,7 +2,7 @@
 
 /**
  * Bottom-left of the HUD: the weapon in hand, the dash meter (fills up while
- * the dash recharges) and the combo counter above them.
+ * the dash recharges), and above them the supplies carried and the combo counter.
  */
 import { itemIcon } from "@/game/art/items";
 import type { HudState } from "@/game/bridge";
@@ -13,6 +13,7 @@ import { ArtSprite } from "./ArtSprite";
 import { ComboCounter } from "./ComboCounter";
 import { HudBar } from "./HudBar";
 import { HUD_FX } from "./fx";
+import { SupplyCounter } from "./SupplyCounter";
 import { ap, HUD_SMALL_FONT_SIZE, PLATE_STYLE } from "./units";
 
 const DASH_BAR_WIDTH = 40;
@@ -40,6 +41,7 @@ export function WeaponPanel({ hud, save }: Props) {
   return (
     <div className="absolute flex flex-col items-start" style={{ left: ap(4), bottom: ap(4), gap: ap(2) }}>
       <ComboCounter hud={hud} />
+      <SupplyCounter save={save} />
       <div className="flex items-center" style={{ ...PLATE_STYLE, gap: ap(3) }}>
         {/* The icon sits in a little frame tinted with the weapon's rarity colour. */}
         <div data-rarity={weapon.rarity} style={{ padding: ap(1), background: "#3a3152", boxShadow: `0 0 0 ${ap(1)} var(--rarity)` }}>

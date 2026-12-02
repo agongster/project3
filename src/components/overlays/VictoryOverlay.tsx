@@ -1,123 +1,136 @@
 "use client";
 
 /**
- * Every dungeon purified (every bug fixed or sealed): confetti, the hero
- * doing a happy spin, the final stats, a report card for the repo, and a
- * closing line. Real fixes and seals are counted apart, and the closing
- * line gently reminds a player who sealed bugs that they are not fixed.
+ * Every dungeon purified (every bug fixed or sealed): the victory sequence.
+ * It plays once, takes about ten seconds and ends on the results panel:
+ *
+ *   moment ──► parade ──► tally ──► results        (timings: parts/victory/sequence.ts)
+ *
+ *   moment   a flash, the world dims, "THE LAND IS PURE!" slams in, fireworks start
+ *   parade   the hero walks in and the repo's monsters arrive as friends
+ *   tally    the results panel fills in: stats count up, the grade is stamped, the medal is awarded
+ *   results  the finished panel: stats, report card, rank, the closing line and the buttons
+ *
+ * This file only keeps track of the stage and stacks the layers; each part
+ * is drawn by a component in parts/victory/. Real fixes and seals are
+ * counted apart, and the closing line gently reminds a player who sealed
+ * bugs that they are not fixed.
+ *
+ * Skipping: a click, Enter, Space or Escape jumps to `results` (where Escape
+ * closes, as on every overlay). Players who asked for reduced motion get
+ * `results` at once, with no fireworks, flashes or shaking. "Watch again"
+ * on the panel replays the sequence.
  */
-import { useEffect, useRef } from "react";
-import type { CSSProperties } from "react";
-import { Modal, PixelButton } from "@/components/ui/kit";
+import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/components/app/useMediaQuery";
+import { KeyCap } from "@/components/ui/kit";
 import { getProgress, levelForXp, repoHealth } from "@/lib/game";
 import { useStore } from "@/lib/game/useStore";
-import { reportCard } from "./parts/boardData";
-import { Confetti } from "./parts/Confetti";
-import { CopyChecklistButton } from "./parts/CopyChecklistButton";
-import { FX } from "./parts/fx";
-import { GradeBadge, GRADE_INFO } from "./parts/GradeBadge";
-import { useTicker } from "./parts/hooks";
-import { howDealtWith, victoryTakeaway } from "./parts/victoryText";
-import { PANEL_MEDIUM } from "./parts/panelSizes";
-import { PixelSprite } from "./parts/PixelSprite";
-import { heroSprite, petFrame } from "./parts/sprites";
-import type { Facing } from "./parts/sprites";
+import { isConfirmKey, useKeyDown, useReady, useTimeout } from "./parts/hooks";
+import { SMALL_GAME_AREA } from "./parts/panelSizes";
+import { howDealtWith } from "./parts/victoryText";
+import { Fireworks } from "./parts/victory/Fireworks";
+import { Opening } from "./parts/victory/Opening";
+import { Parade } from "./parts/victory/Parade";
+import { PARADE_MAX_GROUPS_ROOMY, PARADE_MAX_GROUPS_SMALL, finisherCount, paradeGroups } from "./parts/victory/paradeData";
+import { victoryRank } from "./parts/victory/rank";
+import { ResultsPanel } from "./parts/victory/ResultsPanel";
+import { nextStage, stageMs } from "./parts/victory/sequence";
+import type { VictoryStage } from "./parts/victory/sequence";
+import { playArrival, playFirework } from "./parts/victory/victorySounds";
+import { victoryStats } from "./parts/victory/victoryStats";
 import type { OverlayProps } from "./types";
 
-/** The hero turns on the spot: a little victory twirl. */
-const TWIRL: readonly Facing[] = ["down", "left", "up", "right"];
-const TWIRL_MS = 260;
-const HERO_SCALE = 4;
-const PET_SCALE = 2;
-const GOLD_RAYS = { "--fx-color": "var(--color-gold)", "--rays-size": "340px" } as CSSProperties;
-
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+/** Ignore skip keys briefly, so a key the player was still pressing in the world doesn't skip the whole show. */
+const INPUT_GRACE_MS = 350;
 
 export default function VictoryOverlay({ ctx }: OverlayProps<"victory">) {
   const { analysis, audio } = ctx;
   const save = useStore(ctx.save, (state) => state);
   const progress = getProgress(save, ctx.repoKey);
   const health = repoHealth(analysis, progress);
-  const level = levelForXp(save.xp);
-  const card = reportCard(analysis);
-  const tick = useTicker(TWIRL_MS);
+  const stats = victoryStats(health, save, levelForXp(save.xp));
+  const rank = victoryRank(health, save.stats.fixesPicked, finisherCount(analysis));
+  const subtitle = `Every bug in ${analysis.repo.owner}/${analysis.repo.repo} has been ${howDealtWith(health)}. Hooray!`;
 
-  // One fanfare when the screen appears (the ref stops React's dev-mode double effect from playing it twice).
-  const played = useRef(false);
+  const reducedMotion = useMediaQuery(REDUCED_MOTION);
+  const small = useMediaQuery(SMALL_GAME_AREA);
+  const ready = useReady(INPUT_GRACE_MS);
+  const parade = paradeGroups(analysis, small ? PARADE_MAX_GROUPS_SMALL : PARADE_MAX_GROUPS_ROOMY);
+
+  // `playing` is where the sequence is; `run` counts how often it was started ("Watch again" starts it anew).
+  const [playing, setPlaying] = useState<VictoryStage>("moment");
+  const [run, setRun] = useState(0);
+  const stage: VictoryStage = reducedMotion ? "results" : playing;
+  const inSequence = stage !== "results";
+
+  // Each stage schedules the next one; `results` has no length, so the chain ends there.
+  const stageLength = stageMs(stage, { groups: parade.groups.length, stats: stats.length });
+  useTimeout(() => setPlaying(nextStage(stage)), stageLength ?? 0, stageLength === null ? null : `${run}:${stage}`);
+
+  // One fanfare per run (the ref stops React's dev-mode double effect from playing it twice).
+  const fanfareRun = useRef(-1);
   useEffect(() => {
-    if (played.current) return;
-    played.current = true;
+    if (fanfareRun.current === run) return;
+    fanfareRun.current = run;
     audio.sfx("victory");
-  }, [audio]);
+  }, [audio, run]);
 
-  const stats = [
-    { value: `${health.fixed}/${health.total}`, label: "fixed in the code" },
-    // Ignored bugs get their own line, only once there are some.
-    ...(health.sealed === 0 ? [] : [{ value: `${health.sealed}/${health.total}`, label: "ignored with # noqa" }]),
-    { value: `${health.dungeonsPurified}/${health.dungeonsTotal}`, label: "dungeons purified" },
-    { value: `${health.chestsOpened}/${health.chestsTotal}`, label: "chests opened" },
-    { value: save.coins.toLocaleString(), label: "coins saved up" },
-    // Lifetime, like the coins: dazed monsters finished with the right fix (src/lib/game/finisher.ts).
-    { value: save.stats.fixesPicked.toLocaleString(), label: "right fixes picked" },
-  ];
+  /** Fireworks are heard while the sequence plays; behind the finished panel they are silent. */
+  function burstSound() {
+    if (inSequence) playFirework(audio);
+  }
+  function skip() {
+    setPlaying("results");
+  }
+  function replay() {
+    setRun(run + 1);
+    setPlaying("moment");
+  }
+
+  useKeyDown((event) => {
+    if (!isConfirmKey(event) && event.key !== "Escape") return;
+    event.preventDefault();
+    skip();
+  }, ready && inSequence);
 
   return (
-    <Modal label="Victory" onClose={ctx.close} className={PANEL_MEDIUM}>
-      <Confetti />
-      <header className="text-center">
-        <h2 className="font-title text-pixel-md text-gold [text-shadow:0_3px_0_var(--color-ink)]">THE LAND IS PURE!</h2>
-        <p className="mt-1 font-bold">
-          Every bug in {analysis.repo.owner}/{analysis.repo.repo} has been {howDealtWith(health)}. Hooray!
-        </p>
-      </header>
-
-      <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] gap-4">
-        <div className="px-panel dark relative flex flex-col items-center justify-center gap-1 overflow-hidden">
-          <span aria-hidden="true" className={FX.rays} style={GOLD_RAYS} />
-          <div className="anim-bob relative flex items-end gap-1">
-            <PixelSprite sprite={heroSprite(save.look, save.equipped.hat, TWIRL[tick % TWIRL.length], 0)} scale={HERO_SCALE} label={save.look.name} />
-            {save.equipped.pet && <PixelSprite sprite={petFrame(save.equipped.pet, tick)} scale={PET_SCALE} />}
-          </div>
-        </div>
-
-        <div className="px-scroll flex min-h-0 min-w-0 flex-col justify-center-safe gap-2 pr-1">
-          <dl className="grid grid-cols-2 gap-2">
-            {stats.map((stat) => (
-              <div key={stat.label} className="flex items-baseline gap-2 bg-cream-deep/70 px-3 py-1">
-                <dd className="shrink-0 text-lg font-extrabold">{stat.value}</dd>
-                <dt className="min-w-0 truncate text-sm">{stat.label}</dt>
-              </div>
-            ))}
-            <div className={`${health.sealed === 0 ? "" : "col-span-2 "}flex items-baseline gap-2 bg-cream-deep/70 px-3 py-1`}>
-              <dd className="shrink-0 text-lg font-extrabold">Lv {level.level}</dd>
-              <dt className="min-w-0 truncate text-sm">
-                {save.look.name} the {level.title}
-              </dt>
-            </div>
-          </dl>
-          <div className="flex items-center gap-3 bg-cream-deep/70 p-2">
-            <GradeBadge grade={card.grade} size="md" />
-            <div className="text-sm leading-snug">
-              <p className="font-bold">
-                Repo report card: {card.grade} ({GRADE_INFO[card.grade].word})
-              </p>
-              <p>
-                The average code-quality grade of all {card.fileCount} files: {card.points} on a scale where S = 4, A = 3, B = 2, C = 1.
-              </p>
-            </div>
-          </div>
-        </div>
+    <>
+      {/* The dimmed world with the fireworks on it; every other layer is drawn above. */}
+      <div aria-hidden="true" className="anim-fade-in absolute inset-0 z-40 bg-[#120d24]/85">
+        {!reducedMotion && <Fireworks quiet={stage === "tally" || stage === "results"} onBurst={burstSound} />}
       </div>
 
-      <p className="text-center text-sm font-bold">{victoryTakeaway(health)}</p>
-      <footer className="flex flex-wrap items-start justify-center gap-2">
-        <CopyChecklistButton analysis={analysis} progress={progress} onCopied={() => audio.sfx("uiSelect")} />
-        <PixelButton tone="leaf" onClick={ctx.close}>
-          Keep exploring
-        </PixelButton>
-        <PixelButton tone="grape" onClick={ctx.exitToTitle}>
-          Try another repo
-        </PixelButton>
-      </footer>
-    </Modal>
+      {(stage === "moment" || stage === "parade") && (
+        <Opening stage={stage} subtitle={subtitle} small={small} shake={save.settings.screenShake}>
+          <Parade parade={parade} save={save} small={small} onArrive={(index) => playArrival(audio, index)} />
+        </Opening>
+      )}
+
+      {(stage === "tally" || stage === "results") && (
+        <ResultsPanel
+          ctx={ctx}
+          stage={stage}
+          save={save}
+          progress={progress}
+          health={health}
+          stats={stats}
+          rank={rank}
+          subtitle={subtitle}
+          small={small}
+          onReplay={reducedMotion ? null : replay}
+        />
+      )}
+
+      {/* The skip layer: while the sequence plays it covers everything, so a click anywhere skips. */}
+      {inSequence && (
+        <button type="button" aria-label="Skip to the results" onClick={skip} className="absolute inset-0 z-50 cursor-pointer">
+          <span className="absolute bottom-2 right-2 bg-[#120d24]/80 px-2 py-1 text-xs font-bold text-cream">
+            <KeyCap>Space</KeyCap> or click to skip
+          </span>
+        </button>
+      )}
+    </>
   );
 }

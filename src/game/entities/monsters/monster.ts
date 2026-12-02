@@ -122,6 +122,8 @@ export class Monster implements Hittable {
   engaged = false;
   /** Was hit while calm: wakes up no matter what. */
   provoked = false;
+  /** Already survived a would-be one-shot at 1 half-heart (see damageTaken). */
+  private hungOn = false;
   /** Seconds the engaged monster has lost the hero (out of sight or too far). */
   lostSightFor = 0;
   /** Seconds left showing the "!" above its head. */
@@ -273,7 +275,7 @@ export class Monster implements Hittable {
     if (!this.alive || !this.targetable) return;
     if (this.dazed && !HERO_HIT_SOURCES.has(hit.source)) return;
     if (!this.dazed && this.trait?.absorbsHit?.(this, this.world)) return;
-    this.hp = Math.max(0, this.hp - hit.damage);
+    this.hp = Math.max(0, this.hp - this.damageTaken(hit));
     this.flash = HIT_FLASH_SEC;
     this.stun = this.isBoss ? 0 : HIT_STUN_SEC;
     const taken = KNOCKBACK_TAKEN[this.def.archetype] ?? 1;
@@ -290,6 +292,21 @@ export class Monster implements Hittable {
     }
     if (!this.dazed && hasFinisher(this.def.severity)) this.daze();
     else this.collapse();
+  }
+
+  /**
+   * The damage a hit really does. No one-shots without a powerful weapon
+   * (GAME_CONFIG.attack.powerfulWeaponDamage): the first blow that would
+   * defeat a monster still at full health leaves it hanging on with 1
+   * half-heart, unless the weapon is a powerful one. It happens once per
+   * monster, so the next blow counts in full.
+   */
+  private damageTaken(hit: HitInfo): number {
+    const oneShot = this.hp === this.maxHp && hit.damage >= this.hp;
+    if (!oneShot || !hit.light || this.hungOn || this.maxHp <= 1) return hit.damage;
+    this.hungOn = true;
+    this.world.fx.floatText(this.x, this.y - this.radius - 16, "HANGS ON!");
+    return this.hp - 1;
   }
 
   /** A hero projectile reached it: true when its trait swallowed the shot (never while dazed). */
@@ -426,6 +443,7 @@ export class Monster implements Hittable {
     this.alpha = 1;
     this.shiver = this.dizzy = this.sleepy = false;
     this.engaged = this.provoked = false;
+    this.hungOn = false;
     this.lostSightFor = 0;
     this.alert = 0;
     this.targetable = true;

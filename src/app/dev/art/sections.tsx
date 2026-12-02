@@ -121,7 +121,7 @@ function drawDungeonSample(ctx: CanvasRenderingContext2D, tick: number) {
   for (const [k, x, y, v] of props) drawSprite(ctx, a.prop(k, v, tick), x * 16 + 8, y * 16 + 16);
 }
 
-const PROP_KINDS: PropKind[] = ["tree", "treeAlt", "bush", "rock", "flower", "mushroom", "stump", "lamp", "fence", "bench", "lantern", "sign", "well", "wardrobe", "board", "fountain", "pot", "crate", "torch", "bones", "crystal", "web", "plaque"];
+const PROP_KINDS: PropKind[] = ["tree", "treeAlt", "bush", "rock", "flower", "mushroom", "stump", "lamp", "fence", "bench", "lantern", "sign", "well", "wardrobe", "stall", "board", "fountain", "pot", "crate", "torch", "bones", "crystal", "web", "plaque"];
 
 function Props({ themes, scale, anim }: SectionProps) {
   return (

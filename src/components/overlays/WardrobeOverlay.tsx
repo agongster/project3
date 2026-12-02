@@ -16,13 +16,8 @@ import { ThemePicker } from "@/components/character/ThemePicker";
 import { Modal, PixelButton } from "@/components/ui/kit";
 import { equipItem, setLook, setTheme, unequip } from "@/lib/game";
 import { useStore } from "@/lib/game/useStore";
+import { SMALL_GAME_AREA } from "./parts/panelSizes";
 import type { OverlayProps } from "./types";
-
-/**
- * Windows where the game (and so this overlay) is drawn at its smallest
- * whole zoom, 800×450 (see useGameScale): too little room for the presets.
- */
-const SMALL_GAME_AREA = "(max-width: 1239px), (max-height: 719px)";
 
 export default function WardrobeOverlay({ ctx }: OverlayProps<"wardrobe">) {
   const { save, audio } = ctx;
@@ -31,6 +26,7 @@ export default function WardrobeOverlay({ ctx }: OverlayProps<"wardrobe">) {
   const owned = useStore(save, (s) => s.owned);
   const theme = useStore(save, (s) => s.theme);
   const roomy = useMediaQuery(ROOMY_SCREEN);
+  // At the smallest game size there is too little room for the presets.
   const small = useMediaQuery(SMALL_GAME_AREA);
 
   const done = () => {

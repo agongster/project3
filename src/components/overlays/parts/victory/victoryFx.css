@@ -1,0 +1,115 @@
+/*
+ * Animations of the victory sequence only (the shared reward effects are in
+ * ../fx.css). Plain global CSS like fx.css, so every class and keyframe name
+ * starts with `vfx-`. Use the class names through `VFX` in victoryFx.ts.
+ *
+ * Like the rest of the game's effects they move in `steps()`: a few discrete
+ * frames, like a sprite animation. Every one of them plays once and stops.
+ */
+
+/* ───────────── The moment ───────────── */
+
+/* A white flash over the whole game view that fades away. */
+.vfx-flash {
+  position: absolute;
+  inset: 0;
+  background: #fffdf5;
+  pointer-events: none;
+  animation: vfx-flash 520ms steps(6) both;
+}
+@keyframes vfx-flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* The title drops in from very big, squashes a little and settles. */
+.vfx-slam {
+  animation: vfx-slam 420ms steps(7) both;
+}
+@keyframes vfx-slam {
+  0% { transform: scale(4); opacity: 0; }
+  55% { transform: scale(0.92); opacity: 1; }
+  78% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* The whole scene jolts when the title lands (the delay is the slam's first 55 %). */
+.vfx-quake {
+  animation: vfx-quake 320ms steps(6) 230ms both;
+}
+@keyframes vfx-quake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 4px); }
+  40% { transform: translate(6px, -4px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(4px, 2px); }
+}
+
+/* The title block slides from the middle of the view to its top when the parade starts. */
+.vfx-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  transition: top 420ms steps(7);
+}
+
+/* ───────────── The parade ───────────── */
+
+/* The hero walks in from the left, appearing over the first steps (--walk-ms comes from sequence.ts). */
+.vfx-walk-in {
+  animation: vfx-walk-in var(--walk-ms, 840ms) steps(14) both;
+}
+@keyframes vfx-walk-in {
+  0% { transform: translateX(-240px); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateX(0); }
+}
+
+/* A group of monsters hops in from the right: two little hops, then it lands. */
+.vfx-hop-in {
+  animation: vfx-hop-in 380ms steps(8) both;
+}
+@keyframes vfx-hop-in {
+  0% { transform: translate(72px, 0); opacity: 0; }
+  25% { transform: translate(48px, -14px); opacity: 1; }
+  50% { transform: translate(24px, 0); }
+  75% { transform: translate(8px, -8px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ───────────── The tally ───────────── */
+
+/* The grade is stamped on: it comes down big and tilted, and hits the paper. */
+.vfx-stamp {
+  animation: vfx-stamp 240ms steps(5) both;
+}
+@keyframes vfx-stamp {
+  0% { transform: scale(3.4) rotate(-16deg); opacity: 0; }
+  70% { transform: scale(0.9) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* The report card shakes under the stamp (the delay is the stamp's way down). */
+.vfx-thump {
+  animation: vfx-thump 260ms steps(5) 170ms both;
+}
+@keyframes vfx-thump {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-5px, 3px); }
+  50% { transform: translate(5px, -2px); }
+  75% { transform: translate(-3px, 1px); }
+}
+
+/* The sequence is never shown to players who asked for reduced motion; this is a second lock on the same door. */
+@media (prefers-reduced-motion: reduce) {
+  .vfx-slam, .vfx-quake, .vfx-walk-in, .vfx-hop-in, .vfx-stamp, .vfx-thump {
+    animation: none;
+  }
+  .vfx-title {
+    transition: none;
+  }
+  .vfx-flash {
+    display: none;
+  }
+}

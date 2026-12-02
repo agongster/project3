@@ -7,7 +7,7 @@ import type { PropKind } from "@/lib/types";
 import { bonesArt, crateArt, crystalArt, plaqueArt, potArt, torchArt, webArt } from "./dungeonProps";
 import { bushArt, flowerArt, mushroomArt, rockArt, stumpArt, treeArt, type PropArt } from "./nature";
 import type { ThemePalette } from "./themes";
-import { benchArt, boardArt, fenceArt, fountainArt, lampArt, lanternArt, signArt, wardrobeArt, wellArt } from "./village";
+import { benchArt, boardArt, fenceArt, fountainArt, lampArt, lanternArt, signArt, stallArt, wardrobeArt, wellArt } from "./village";
 
 /** Distinct looks per prop (`variant` is taken modulo this). */
 export const PROP_VARIANTS: Record<PropKind, number> = {
@@ -25,6 +25,7 @@ export const PROP_VARIANTS: Record<PropKind, number> = {
   sign: 1,
   well: 1,
   wardrobe: 1,
+  stall: 1,
   board: 1,
   fountain: 1,
   pot: 4,
@@ -52,6 +53,7 @@ export const PROP_FRAMES: Record<PropKind, number> = {
   sign: 1,
   well: 4,
   wardrobe: 1,
+  stall: 1,
   board: 1,
   fountain: 3,
   pot: 1,
@@ -93,6 +95,8 @@ export function paintProp(pal: ThemePalette, kind: PropKind, v: number, frame: n
       return wellArt(pal, frame);
     case "wardrobe":
       return wardrobeArt(pal);
+    case "stall":
+      return stallArt(pal);
     case "board":
       return boardArt(pal);
     case "fountain":
@@ -124,6 +128,7 @@ export const PROP_LIGHTS: Partial<Record<PropKind, { dx: number; dy: number; rad
   lamp: { dx: 0, dy: -19, radius: 28, color: "#ffcf6b", night: true },
   lantern: { dx: 2, dy: -12, radius: 20, color: "#ffb04a", night: true },
   well: { dx: 0, dy: -14, radius: 22, color: "#7ff0ff", night: true },
+  stall: { dx: 0, dy: -16, radius: 24, color: "#ffcf6b", night: true },
   torch: { dx: 0, dy: -19, radius: 34, color: "#ffb04a" },
   crystal: { dx: 0, dy: -8, radius: 22, color: "#c79bff" },
 };

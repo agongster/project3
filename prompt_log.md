@@ -143,6 +143,29 @@ use opus 5.5 subagents for all of these.
 
 *Outcome (done by the orchestrating model itself, no subagents): on screen "Forge" is now **Save**, "Seal scroll" is **Ignore this bug** (a sealed bug reads "ignored"), and, changed along with it, "Use the fix scroll" is **Auto-fix**; the code keeps the names `forge` and `seal`. The "reload" was reproduced with a script: after fixing one bug while other monsters were alive, the dungeon was rebuilt and the hero was put back at the entrance, 256 px away. Now the room stays as it is (`src/game/scenes/dungeonReform.ts`, `dungeon.ts`, `Director.follow` in `src/game/entities/monsters/director.ts`): the hero keeps their place, living monsters follow their bug to its new line, and a bug that is new to the room waits until the room is done. Checked with unit tests, a script that fixes each bug right after subduing its monster (two demo dungeons: hero moved 0 px every time, chest at the end), and the play-through bots.*
 
+### 2026-12-02 — Session 4: a harder game (Claude Code, Fable 5.2 with two Fable 5.2 subagents)
+
+**Prompt 14 (12:56)**
+
+```
+i feel like the champion monsters are a little too easily defeated right now. make their attacks more complicated, and try to ensure that unless the player has a powerful weapon, you cannot one shot the monsters. there should be more that the user can do and purchase with coins, and when the user wins at the end, there should be a fancier victory sequence. so as a whole, make the game more challenging.
+```
+
+*Outcome: four pieces, written up as SPEC.md section G. The orchestrating model did the first two itself and gave the other two to subagents, then checked all of it together (`npm run check`: 86 test files, 1275 tests) and with a scripted play-through.*
+
+- *Champions (by the orchestrating model; `src/game/entities/monsters/championBrain.ts`, `championMoves.ts`, `brains.ts`, the `champions` section of `src/game.config.ts`): a champion keeps its species' brain and gains three signature moves with floor warnings (crown burst, hunting marks, charge) and three phases by health (fresh, riled at 60%, enraged at 30%). Health 2× → 3× its species, at least 18 half-hearts.*
+- *No one-shots (by the orchestrating model; `Monster.damageTaken`, `src/game/combat/strike.ts`, `attack.powerfulWeaponDamage` in the config): a blow from a weapon under 3 damage leaves a full-health monster at 1 half-heart, once. Its own choices on top: Dust Bunny and Echo Bat 2 → 3 health, Todo Mite 1 → 2, bosses about a fifth more, hearts for a hurt hero 60% → 45%.*
+- *Coins (subagent; `src/lib/game/shop.ts`, `src/game/entities/supplies.ts`, `src/components/overlays/ShopOverlay.tsx`): a market stall in Town Square selling Health Potions (Q to drink) and a Phoenix Feather, three kinds of permanent training, and four catalog items bought outright. The shelves and prices were the orchestrating model's design; the subagent picked the Q key and the stall's look.*
+- *Victory (subagent; `src/components/overlays/VictoryOverlay.tsx`, `src/components/overlays/parts/victory/`): the one panel became a sequence of about ten seconds (title and fireworks, a parade of the repo's monsters, a counting tally with a stamped grade, a rank medal), skippable and replayable. The sounds were checked by the audio self-test only, not by ear.*
+
+**Prompt 15 (12:58, sent while prompt 14 was being worked on)**
+
+```
+one more thing: the user should need to BOTH defeat the monsters in game and fix the code for them to pass the dungeon. just fixing the code alone should not defeat the monster automatically, they need to do both.
+```
+
+*Outcome (done by the orchestrating model itself; SPEC.md section G1, which replaces a sentence of F1): while a monster still stands it guards its bug. The Workshop refuses to save a text that takes that bug out of the code ("Not saved: the Dust Bunny on line 3 still guards its bug…"), the bug card keeps Auto-fix and Ignore shut, and the status bar says "Can't save yet". The model chose a refused save over a monster that outlives its bug, because a dungeon is built from the findings in the current code; and it chose to leave bugs the player wrote themselves unguarded, so a typo can always be undone. Code: `ForgeGuard` in `src/lib/workspace/contract.ts` and `workspace.ts`, `src/lib/game/guard.ts`, `src/components/workshop/Workshop.tsx`, `ui/BugCard.tsx`; tests in `tests/workspace/forgeGuard.test.ts`.*
+
 ## How the build was split up
 
 The orchestrating model (Fable 5.2) wrote these files itself before any subagent started, so that every subagent coded against the same contracts:

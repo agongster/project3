@@ -16,8 +16,10 @@
  * root, so the game underneath never moves while you type.
  */
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { getProgress, guardRefusal, isGuarded } from "@/lib/game";
 import { createStore } from "@/lib/game/store";
 import { useStore } from "@/lib/game/useStore";
+import type { LiveFinding } from "@/lib/workspace/contract";
 import type { EditorHandle, EditorHooks } from "./editor/types";
 import { useEditorSync, type OpenOptions } from "./hooks/useEditorSync";
 import { useForging } from "./hooks/useForging";
@@ -26,7 +28,7 @@ import { markHelpSeen } from "./hooks/useHelpSeen";
 import { useKeysStayHere } from "./hooks/useKeysStayHere";
 import { useLiveCheck } from "./hooks/useLiveCheck";
 import { useFileLoader, useSession, useWorkspaceLists } from "./hooks/useWorkspaceFiles";
-import { forgePreview, forgePreviewText } from "./logic/findingDiff";
+import { forgePreview, forgePreviewText, matchFindings } from "./logic/findingDiff";
 import { ancestorFolders } from "./logic/fileTree";
 import { LANGUAGE_LABELS, languageForPath } from "./logic/languages";
 import { closeTab, dirtyPaths, editBuffer, isDirty } from "./logic/session";
@@ -95,6 +97,17 @@ export default function Workshop(props: WorkshopProps) {
     initialTick: welcomeBack > 0 ? `Welcome back: your unsaved typing in ${welcomeBack} ${welcomeBack === 1 ? "file" : "files"} is still here` : null,
   });
   const liveFindings = check.live?.check.findings ?? null;
+
+  // Beat the monster first (src/lib/game/guard.ts): the workspace asks this before every save,
+  // and refuses the save while a bug leaving the code still has a standing monster.
+  useEffect(() => {
+    workspace.setForgeGuard((_path, leaving) => guardRefusal(leaving, getProgress(save.get(), repoKey)));
+    return () => workspace.setForgeGuard(null);
+  }, [workspace, save, repoKey]);
+  /** True for a bug on the open file whose monster still stands (its card keeps both scrolls shut). */
+  function guardedBug(live: Pick<LiveFinding, "finding">): boolean {
+    return active !== null && isGuarded(live.finding, workspace.guardableIds(active), getProgress(saveData, repoKey));
+  }
   const sync = useEditorSync({ editor, session, active, buffer, live: check.live });
   const shownPath = sync.shownPath;
   const loaded = buffer !== undefined;
@@ -291,7 +304,15 @@ export default function Workshop(props: WorkshopProps) {
   // "Ready to forge: 2 fixes": the live findings against those of the saved text.
   const bugsNow = check.live?.check.findings.map((item) => item.finding) ?? [];
   const bugsSaved = check.baseline?.check.findings.map((item) => item.finding) ?? bugsNow;
-  const preview = buffer === undefined ? null : forgePreviewText(forgePreview(bugsSaved, bugsNow), isDirty(buffer));
+  const savePreview = forgePreview(bugsSaved, bugsNow);
+  // Bugs the typed text would take out of the code while their monsters still stand: the save would be refused.
+  const guardedGone = matchFindings(bugsSaved, bugsNow).gone.filter((finding) => guardedBug({ finding })).length;
+  const preview =
+    buffer === undefined
+      ? null
+      : guardedGone > 0
+        ? `Can't save yet: ${guardedGone} ${guardedGone === 1 ? "bug is" : "bugs are"} still guarded (beat the monster first)`
+        : forgePreviewText(savePreview, isDirty(buffer));
   const covered = active === null || !loaded || shownPath !== active;
 
   return (
@@ -395,6 +416,7 @@ export default function Workshop(props: WorkshopProps) {
         onUseFix={scrolls.applyFix}
         sealPlan={scrolls.sealPlan}
         onUseSeal={scrolls.applySeal}
+        isGuarded={guardedBug}
         onRevert={(path) => {
           setPopup(null);
           void forging.revert(path).then(rescueFocus);

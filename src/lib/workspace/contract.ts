@@ -152,6 +152,18 @@ export interface ForgeReport {
   file: AnalyzedFile | null;
 }
 
+/**
+ * A question the workspace asks before it saves a Python file: "may these
+ * bugs leave the code?". `leaving` are the findings of the repo's ORIGINAL
+ * code that are in the saved text now, are shown in the world (so they have
+ * a monster) and would be gone from the new text. Bugs the player wrote
+ * themselves are never asked about, so a typo can always be undone.
+ *
+ * Return null to allow the save, or a message for the player to refuse it:
+ * the forge then rejects with that message and nothing is saved.
+ */
+export type ForgeGuard = (path: string, leaving: readonly Finding[]) => string | null;
+
 /** One modified file, for the "Changes" list and for exporting. */
 export interface FileChange {
   path: string;
@@ -208,6 +220,20 @@ export interface Workspace {
 
   /** Forges the original text again (undoes every edit to the file). */
   revert(path: string): Promise<ForgeReport>;
+
+  /**
+   * Sets (or, with null, removes) the forge guard: a question asked before
+   * a Python file is saved. See `ForgeGuard`. The game uses it for its rule
+   * "a bug can only be fixed once its monster was beaten in a fight".
+   */
+  setForgeGuard(guard: ForgeGuard | null): void;
+
+  /**
+   * The ids of the bugs in a file's saved text that a forge guard would be
+   * asked about: findings of the original code that have a monster in the
+   * world. Empty for a file that is not Python.
+   */
+  guardableIds(path: string): ReadonlySet<string>;
 
   /** The files whose saved text differs from the original, sorted by path. */
   changes(): FileChange[];

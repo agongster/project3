@@ -15,7 +15,7 @@ import { reachableFrom, solidPropTiles } from "./reachability";
 import { clipText, MAX_LABEL_CHARS, MAX_NAME_CHARS } from "./roomPlan";
 
 /** Props the player interacts with by standing on the tile directly south of them. */
-const FACED_PROPS: ReadonlySet<PropKind> = new Set<PropKind>(["well", "wardrobe", "board", "fountain", "sign"]);
+const FACED_PROPS: ReadonlySet<PropKind> = new Set<PropKind>(["well", "wardrobe", "stall", "board", "fountain", "sign"]);
 
 const at = (p: Point) => `(${p.x},${p.y})`;
 
@@ -97,7 +97,7 @@ export function overworldProblems(world: Overworld, analysis?: { files: readonly
     if (n.lines.length < 1 || n.lines.length > 3) problems.push(`villager ${n.name} has ${n.lines.length} lines`);
   }
   if (world.npcs.length < 3 || world.npcs.length > 6) problems.push(`${world.npcs.length} villagers (expected 3–6)`);
-  for (const kind of ["well", "wardrobe", "board", "fountain"] as const) {
+  for (const kind of ["well", "wardrobe", "stall", "board", "fountain"] as const) {
     if (world.props.filter((p) => p.kind === kind).length !== 1) problems.push(`expected exactly one ${kind}`);
   }
 

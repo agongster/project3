@@ -7,7 +7,7 @@ import { finishAnalysis, makeFakeAnalysis, makeFakeFile, makeFakeFinding } from 
 /** Independent re-statement of the reachability invariant (not reusing the generator's own checker). */
 function unreachableTargets(world: Overworld): Point[] {
   const reach = reachableFrom(world, world.spawn, [...solidPropTiles(world.props), ...world.npcs]);
-  const faced = world.props.filter((p) => ["well", "wardrobe", "board", "fountain", "sign"].includes(p.kind));
+  const faced = world.props.filter((p) => ["well", "wardrobe", "stall", "board", "fountain", "sign"].includes(p.kind));
   const targets = [
     world.spawn,
     ...world.buildings.map((b) => b.door),
@@ -155,7 +155,7 @@ describe("special repos", () => {
     const analysis = makeFakeAnalysis(6, { fileCount: 10, dirCount: 2, rootShare: 0 });
     const world = generateOverworld(analysis);
     expect(world.regions[0]).toMatchObject({ name: "Town Square", fileCount: 0 });
-    expect(world.props.filter((p) => ["well", "wardrobe", "board", "fountain"].includes(p.kind))).toHaveLength(4);
+    expect(world.props.filter((p) => ["well", "wardrobe", "stall", "board", "fountain"].includes(p.kind))).toHaveLength(5);
     expect(overworldProblems(world, analysis)).toEqual([]);
   });
 

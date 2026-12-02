@@ -19,6 +19,8 @@ export interface HitInfo {
   knockbackY: number;
   crit: boolean;
   source: HitSource;
+  /** True for a blow from a weapon that is not powerful (GAME_CONFIG.attack.powerfulWeaponDamage): it cannot one-shot a monster. */
+  light?: boolean;
 }
 
 export interface Hittable {

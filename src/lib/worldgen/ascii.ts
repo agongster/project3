@@ -10,8 +10,8 @@
  *   buildings #  clean footprint   X  corrupted footprint   D  door
  *   props     T Y trees  b bush  o rock  * flower  m mushroom  u stump
  *             i lamp  f fence  n bench  ! lantern  S sign  W well
- *             R wardrobe  B board  F fountain  p pot  x crate  ^ torch
- *             % bones  $ crystal  w web  P plaque
+ *             R wardrobe  M market stall  B board  F fountain  p pot
+ *             x crate  ^ torch  % bones  $ crystal  w web  P plaque
  *   actors    &  villager   @  spawn / entrance   C  chest
  *             1 2 3  monster (minion / elite / boss)
  */
@@ -59,6 +59,7 @@ const PROP_CHARS: Record<PropKind, string> = {
   sign: "S",
   well: "W",
   wardrobe: "R",
+  stall: "M",
   board: "B",
   fountain: "F",
   pot: "p",

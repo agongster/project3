@@ -16,6 +16,7 @@ const CONTROLS: readonly { action: string; keys: readonly string[] }[] = [
   { action: "Move", keys: ["WASD", "Arrows"] },
   { action: "Attack", keys: ["Space", "J", "Click"] },
   { action: "Dash", keys: ["Shift", "K"] },
+  { action: "Drink a Health Potion", keys: ["Q"] },
   { action: "Interact / fix a glowing line", keys: ["E", "Enter"] },
   { action: "Bag", keys: ["I", "B"] },
   { action: "Codex", keys: ["C"] },

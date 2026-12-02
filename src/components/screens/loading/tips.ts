@@ -16,6 +16,7 @@ export const LOADING_TIPS: readonly string[] = [
   `A hardcoded password summons the ${MONSTERS.keyThief.name}, a real boss fight!`,
   "Clean, well-documented files hide treasure chests. Better code, better loot!",
   "Toss your coins into the Wishing Well for hats, pets and legendary weapons.",
+  "The market stall by the fountain sells potions, training and gear at fixed prices. Press Q to drink a potion!",
   "Whack bushes, pots and crates: there are coins inside more often than not.",
   "Press Shift (or K) to dash. You can't be hurt while dashing!",
   "Chain hits quickly to build a combo. Bigger combos drop more coins.",

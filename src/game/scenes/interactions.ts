@@ -49,7 +49,7 @@ const READABLE: Record<string, { speaker: string; lines: (text: string) => strin
 
 /**
  * Interactables for landmark props: the Wishing Well, the wardrobe, the
- * notice board and anything with text. Props without a use return null.
+ * market stall, the notice board and anything with text. Props without a use return null.
  */
 export function propInteractable(ctx: SceneContext, prop: Prop): Interactable | null {
   const spot = frontOf(prop);
@@ -60,6 +60,8 @@ export function propInteractable(ctx: SceneContext, prop: Prop): Interactable | 
       return make("Make a wish at the Wishing Well", () => game.emitPausing({ type: "gacha" }));
     case "wardrobe":
       return make("Change your look at the wardrobe", () => game.emitPausing({ type: "wardrobe" }));
+    case "stall":
+      return make("Shop at the market stall", () => game.emitPausing({ type: "shop" }));
     case "board":
       return make("Read the notice board", () => game.emitPausing({ type: "board" }));
     default: {

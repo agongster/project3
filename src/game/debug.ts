@@ -16,7 +16,7 @@ export interface GameDebug {
   hurt(amount: number): void;
   /**
    * Tile to stand on to use the nearest thing of a kind: a prop kind
-   * ("well", "sign", "bush"...), "npc", or a building status
+   * ("well", "stall", "sign", "bush"...), "npc", or a building status
    * ("cursed", "treasure", "claimable", "done"); in a dungeon also "exit"
    * (the entrance doormat), "endDoor" and "chest". Null when there is none.
    */

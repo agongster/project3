@@ -21,6 +21,7 @@ import { WISH_BUNDLE_SIZE, WISH_COST, WISH_TEN_COST, canAfford, wishMany } from 
 import type { WishResult } from "@/lib/game";
 import { useStore } from "@/lib/game/useStore";
 import type { SaveData } from "@/lib/types";
+import { CoinBalance } from "./parts/CoinBalance";
 import { bestRarity, isBigRarity, pullSummary } from "./parts/gacha/gachaData";
 import { OddsPanel } from "./parts/gacha/OddsPanel";
 import { WellScene } from "./parts/gacha/WellScene";
@@ -206,15 +207,6 @@ export default function GachaOverlay({ ctx }: OverlayProps<"gacha">) {
         </footer>
       )}
     </Modal>
-  );
-}
-
-function CoinBalance({ coins }: { coins: number }) {
-  return (
-    <p className="flex items-center gap-2 bg-ink px-3 py-1 text-gold" aria-label={`${coins} coins`}>
-      <PixelSprite sprite={uiIcon("coin")} scale={2} />
-      <span className="text-lg font-extrabold">{coins.toLocaleString()}</span>
-    </p>
   );
 }
 

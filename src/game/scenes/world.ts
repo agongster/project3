@@ -19,6 +19,7 @@ import { drawVignette } from "../engine/lighting";
 import type { GroundRenderer } from "../engine/tiles";
 import { facingVector } from "../entities/facing";
 import { emitDust } from "../entities/playerFx";
+import { drinkPotionOnKey, reviveWithFeather } from "../entities/supplies";
 import { quantizeDash } from "../hud";
 import type { SceneContext } from "./context";
 import type { Drawable, Light } from "./scene";
@@ -57,6 +58,7 @@ export function updateShared(ctx: SceneContext, dt: number): boolean {
   ctx.time += dt;
   game.combo.update(dt);
   player.update(dt, ctx);
+  drinkPotionOnKey(ctx);
   game.pet.update(dt, ctx);
   game.trail.update(dt, ctx);
   ctx.projectiles.update(dt);
@@ -126,6 +128,7 @@ export function renderShared(ctx: SceneContext, g: CanvasRenderingContext2D, lay
  * Fainting (HP reached 0): the hero lies dazed for a moment under circling
  * stars, the screen fades out, `respawn` puts them somewhere safe with full
  * health, and the screen fades back in. No penalty — it's a cozy game.
+ * (A hero carrying a Phoenix Feather does not faint: see entities/supplies.ts.)
  */
 export class FaintSequence {
   private timer = -1;
@@ -142,6 +145,8 @@ export class FaintSequence {
     const player = ctx.game.player;
     if (this.timer < 0) {
       if (player.hp > 0 || player.fainted) return;
+      // A Phoenix Feather from the market stall burns up instead: no faint at all.
+      if (reviveWithFeather(ctx)) return;
       player.fainted = true;
       this.timer = 0;
       ctx.audio.sfx("faint");

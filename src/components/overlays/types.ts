@@ -1,6 +1,6 @@
 /**
  * Overlays are the HTML screens that appear on top of the paused game:
- * chest reveals, the Wishing Well, the bag, the bug codex, and so on.
+ * chest reveals, the Wishing Well, the market stall, the bag, the bug codex, and so on.
  *
  * The app shell keeps at most one `OverlayRequest` open at a time and renders
  * it through `OverlayHost`. Each overlay component receives the same
@@ -16,6 +16,8 @@ export type OverlayRequest =
   | { kind: "chest"; source: "clean-file" | "dungeon-clear"; path: string }
   /** The Wishing Well (gacha). */
   | { kind: "gacha" }
+  /** The market stall: buy supplies, training and today's stock with coins. */
+  | { kind: "shop" }
   /** Inventory: equip weapons, charms, hats, pets, trails; see the collection. */
   | { kind: "bag" }
   /** Change the hero's look and the scenery theme. */

@@ -89,6 +89,12 @@ function attacksPerSecond(cooldownMs: number): number {
   return Math.round((MS_PER_SECOND / cooldownMs) * 10) / 10;
 }
 
+/** A dash cooldown multiplier in words: 0.5 → "2× as often"; one that is not a whole "N times" (0.9, from Quick Feet training) → "Ready 10% sooner". */
+function dashText(cooldownMult: number): string {
+  const times = 1 / cooldownMult;
+  return Number.isInteger(times) ? `${times}× as often` : `Ready ${percent(1 - cooldownMult)} sooner`;
+}
+
 // ───────────────────────────── Items ─────────────────────────────
 
 function weaponLines(weapon: WeaponDef): StatLine[] {
@@ -177,7 +183,7 @@ export function playerStatLines(stats: PlayerStats): StatLine[] {
   if (stats.speedMult !== 1) lines.push({ label: "Speed", text: `+${percent(stats.speedMult - 1)} faster` });
   if (stats.coinMult !== 1) lines.push({ label: "Coins", text: `+${percent(stats.coinMult - 1)} from everything` });
   if (stats.magnetRadius > BASE_MAGNET_RADIUS) lines.push({ label: "Magnet", text: `Coins fly in from ${tilesText(stats.magnetRadius)}` });
-  if (stats.dashCooldownMult !== 1) lines.push({ label: "Dash", text: `${Math.round(1 / stats.dashCooldownMult)}× as often` });
+  if (stats.dashCooldownMult !== 1) lines.push({ label: "Dash", text: dashText(stats.dashCooldownMult) });
   if (stats.regenEverySec !== null) lines.push({ label: "Regen", text: `Half a heart every ${stats.regenEverySec} s` });
   if (stats.critChance > 0) lines.push({ label: "Crit", text: `${percent(stats.critChance)} double damage` });
   if (stats.thorns > 0) lines.push({ label: "Thorns", text: `${heartsText(stats.thorns)} back to attackers` });

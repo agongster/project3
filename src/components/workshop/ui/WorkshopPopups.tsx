@@ -34,6 +34,8 @@ interface WorkshopPopupsProps {
   onUseFix: (fix: QuickFix) => void;
   sealPlan: (live: LiveFinding) => SealPlan;
   onUseSeal: (live: LiveFinding) => void;
+  /** True for a bug whose monster still stands: it can't be fixed or ignored yet (src/lib/game/guard.ts). */
+  isGuarded: (live: LiveFinding) => boolean;
   onRevert: (path: string) => void;
   onDismissHelp: () => void;
 }
@@ -59,6 +61,7 @@ export function WorkshopPopups(props: WorkshopPopupsProps) {
             onUseFix={props.onUseFix}
             sealPlan={props.sealPlan}
             onUseSeal={props.onUseSeal}
+            isGuarded={props.isGuarded}
             onClose={onClose}
           />
         </div>

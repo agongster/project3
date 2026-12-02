@@ -18,13 +18,14 @@
 import { computeStats, type FileInspection } from "@/lib/analysis/analyzeSources";
 import { createStore } from "@/lib/game/store";
 import type { RepoAnalysis } from "@/lib/types";
-import type { FileChange, ForgeReport, LiveCheck, Workspace, WorkspaceEntry } from "./contract";
+import type { FileChange, ForgeGuard, ForgeReport, LiveCheck, Workspace, WorkspaceEntry } from "./contract";
 import { describeChange, unifiedDiff, zipChanges } from "./exportChanges";
 import { latestOnly } from "./latestOnly";
 import { assertEditable, assertOpenable, MESSAGES } from "./limits";
 import { LinterUnavailableError, type Linter } from "./linter";
 import { liveCheckOf } from "./liveCheck";
-import { forgeReport, inspectText, withSavedText, type PythonFile } from "./pythonFile";
+import { forgeReport, inspectText, knownFindings, withSavedText, type PythonFile } from "./pythonFile";
+import { reconcileFindings } from "./reconcile";
 import type { EditStore } from "./storedEdits";
 
 /** A non-Python text file: downloaded the first time it is needed. */
@@ -58,6 +59,8 @@ export function createWorkspace(parts: WorkspaceParts): Workspace {
   const changeCache = new Map<string, FileChange>();
   let queue: Promise<unknown> = Promise.resolve();
   let disposed = false;
+  /** Asked before every save of a Python file (set by the game, see contract.ts). */
+  let forgeGuard: ForgeGuard | null = null;
 
   function assertOpen(): void {
     if (disposed) throw new Error(MESSAGES.closed);
@@ -117,10 +120,34 @@ export function createWorkspace(parts: WorkspaceParts): Workspace {
     }
   }
 
+  /**
+   * The ids of the bugs a forge guard is asked about (contract.ts,
+   * `ForgeGuard`): findings of the file's saved text that come from the
+   * repo's ORIGINAL code and that the world shows as monsters. The player's
+   * own slips, and findings past the per-file cap (which have no monster),
+   * are left out, so they can always be removed.
+   */
+  function guardableIdsOf(file: PythonFile): Set<string> {
+    const fromOriginal = reconcileFindings(file.originalInspection.findings, knownFindings(file)).kept.map((pair) => pair.after.id);
+    const shown = new Set(file.view.findings.map((finding) => finding.id));
+    return new Set(fromOriginal.filter((id) => shown.has(id)));
+  }
+
+  /** Asks the forge guard about the bugs this save would take out of the code, and throws its message if it refuses. */
+  function refuseIfGuarded(before: PythonFile, after: PythonFile): void {
+    if (!forgeGuard) return;
+    const guardable = guardableIdsOf(before);
+    const leaving = reconcileFindings(knownFindings(before), knownFindings(after)).fixed.filter((finding) => guardable.has(finding.id));
+    if (leaving.length === 0) return;
+    const refusal = forgeGuard(before.path, leaving);
+    if (refusal !== null) throw new Error(refusal);
+  }
+
   async function forgePython(file: PythonFile, text: string): Promise<ForgeReport> {
     if (file.original === null) throw new Error(MESSAGES.notDownloaded);
     if (text === file.saved) return forgeReport(file, file);
     const next = withSavedText(file, text, await inspectForForge(file, text));
+    refuseIfGuarded(file, next);
     python.set(file.path, next);
     parts.edits.save(parts.repoKey, file.path, text === file.original ? null : text);
     // A new analysis object (never a mutated one), so everything watching the store sees the change.
@@ -234,6 +261,15 @@ export function createWorkspace(parts: WorkspaceParts): Workspace {
     forge: (path, source) => inTurn(() => forgeNow(path, source)),
 
     revert: (path) => inTurn(async () => forgeNow(path, await originalText(path))),
+
+    setForgeGuard(guard) {
+      forgeGuard = guard;
+    },
+
+    guardableIds(path) {
+      const file = python.get(path);
+      return file ? guardableIdsOf(file) : new Set();
+    },
 
     changes,
 

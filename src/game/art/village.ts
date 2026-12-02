@@ -1,6 +1,6 @@
 /**
  * Village props: lamp, fence, bench, lantern, sign, and the interactive
- * landmarks (Wishing Well, wardrobe tent, notice board, fountain).
+ * landmarks (Wishing Well, wardrobe tent, notice board, fountain, market stall).
  *
  * Mostly string grids (see engine.ts for the format). Wood and stone
  * colours come from the theme palette, so a bench is warm brown in Autumn
@@ -456,4 +456,78 @@ export function fountainArt(pal: ThemePalette, frame: number): PropArt {
   p.outline("#2b1d34");
   dropShadow(p, cx, 29.5, 14, 1.5, SHADOW);
   return { pix: p, ax: 17, ay: H };
+}
+
+// ────────────────────────── market stall ──────────────────────────
+
+/** The market stall (the coin shop): a wooden counter full of goods under a striped awning. */
+export function stallArt(pal: ThemePalette): PropArt {
+  const W = 30;
+  const H = 36;
+  const p = new Pix(W, H);
+  const wood = woodPal(pal);
+  const stripeA = "#e5645a"; // tomato red
+  const stripeB = "#fff4e6"; // cream
+  const gold = ["#fff1a8", "#ffd34d", "#d99a2b"];
+  const cx = 14.5;
+  /** Seven awning stripes, 4 px each, from x = 1 to 28: red on both ends. */
+  const stripe = (x: number) => (Math.floor((x - 1) / 4) % 2 === 0 ? stripeA : stripeB);
+
+  // awning: a slanted roof that widens toward the front, with a scalloped hem
+  for (let y = 2; y <= 10; y++) {
+    const half = 10 + (y - 2) * 0.5;
+    for (let x = Math.ceil(cx - half); x <= Math.floor(cx + half); x++) {
+      let c = stripe(x);
+      if (x - cx > half * 0.45) c = shade(c, 0.1);
+      p.set(x, y, c);
+    }
+  }
+  for (let x = 1; x <= 28; x++) {
+    p.set(x, 11, shade(stripe(x), 0.08));
+    // the two middle pixels of every stripe hang one pixel lower
+    if ((x - 1) % 4 === 1 || (x - 1) % 4 === 2) p.set(x, 12, shade(stripe(x), 0.16));
+  }
+  // the shaded inside of the stall, with a back shelf of little jars
+  p.rect(3, 12, 24, 11, "#4a2f5a");
+  p.hline(4, 25, 16, wood.B);
+  for (const [x, c] of [[6, "#ff7aa8"], [10, "#7ff0ff"], [14, "#8fdc5a"], [18, "#ffd34d"], [22, "#c79bff"]] as const) {
+    p.rect(x, 14, 2, 2, c);
+    p.set(x, 13, "#d9c4a0");
+  }
+  // posts
+  for (let y = 12; y <= 33; y++) {
+    p.set(2, y, wood.h);
+    p.set(3, y, wood.B);
+    p.set(26, y, wood.h);
+    p.set(27, y, wood.B);
+  }
+  // counter: a lit top board, then a front of planks
+  p.rect(1, 23, 28, 1, wood.h);
+  p.rect(1, 24, 28, 1, wood.b);
+  for (let y = 25; y <= 33; y++) {
+    for (let x = 2; x <= 27; x++) p.set(x, y, (x - 2) % 6 === 5 ? wood.d : y === 25 ? wood.B : wood.b);
+  }
+  p.hline(2, 27, 33, wood.d);
+  // goods on the counter: a red and a blue potion, a stack of coins, a sack
+  for (const [x, body, dark] of [[5, "#ff5a6e", "#d63a55"], [10, "#5aa9ff", "#3b7fd1"]] as const) {
+    p.set(x + 1, 18, "#c99560");
+    p.set(x + 1, 19, "#d8f4ff");
+    p.rect(x, 20, 3, 3, body);
+    p.set(x, 20, "#ffffff");
+    p.set(x + 2, 22, dark);
+  }
+  for (let y = 20; y <= 22; y++) p.hline(16, 19, y, y === 21 ? gold[2] : gold[1]);
+  p.set(16, 20, gold[0]);
+  p.rect(21, 20, 4, 3, "#d9c4a0");
+  p.hline(22, 23, 19, "#b98a5a");
+  p.set(24, 22, "#b98a5a");
+  // a coin painted on the front of the counter
+  p.ellipse(cx, 29, 2.5, 2.5, gold[1]);
+  p.set(13, 28, gold[0]);
+  p.set(15, 30, gold[2]);
+  p.set(16, 30, gold[2]);
+  if (pal.snowy) snowCap(p, SNOW, 1, 5, 11);
+  p.outline("#2b1d34");
+  dropShadow(p, cx, 34, 13, 1.5, SHADOW);
+  return { pix: p, ax: 15, ay: H };
 }

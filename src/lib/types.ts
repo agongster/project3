@@ -284,6 +284,7 @@ export type PropKind =
   | "sign" // region signpost
   | "well" // the Wishing Well (gacha)
   | "wardrobe" // change your look
+  | "stall" // the market stall (coin shop)
   | "board" // notice board with repo stats
   | "fountain"
   // dungeon
@@ -490,6 +491,22 @@ export interface Engraving {
   path: string;
 }
 
+/** The three trainings sold at the market stall (src/lib/game/shop.ts). */
+export type TrainingId = "vitality" | "keenEye" | "quickFeet";
+
+/** What the hero has bought at the market stall (src/lib/game/shop.ts). */
+export interface ShopSave {
+  /** Health Potions and Phoenix Feathers carried right now. */
+  potions: number;
+  feathers: number;
+  /** Tiers bought of each training (0 = none). */
+  training: Record<TrainingId, number>;
+  /** Decides which items are on the shelf; a restock changes it. */
+  stockSeed: number;
+  /** Item ids bought from the current shelf (they stay on it, marked as sold, until the next restock). */
+  sold: string[];
+}
+
 /** Everything persisted to localStorage. */
 export interface SaveData {
   version: 1;
@@ -511,6 +528,8 @@ export interface SaveData {
   workshop?: WorkshopProgress;
   /** One-time lessons the game has already taught in this save (src/lib/game/lessons.ts). Missing in older saves. */
   taught?: string[];
+  /** Supplies, training and the shelf of the market stall (src/lib/game/shop.ts). Missing in older saves. */
+  shop?: ShopSave;
   stats: {
     bugsSquashed: number;
     chestsOpened: number;

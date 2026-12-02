@@ -13,3 +13,9 @@ export const PANEL_LARGE = "flex h-full max-h-[600px] w-full max-w-[960px] flex-
 
 /** Chest, victory. */
 export const PANEL_MEDIUM = "flex h-full max-h-[560px] w-full max-w-[880px] flex-col gap-3 p-4";
+
+/**
+ * Media query (for useMediaQuery) of windows where the game, and so every
+ * overlay, is drawn at its smallest whole zoom, 800 × 450 (see useGameScale).
+ */
+export const SMALL_GAME_AREA = "(max-width: 1239px), (max-height: 719px)";

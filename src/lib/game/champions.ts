@@ -5,8 +5,9 @@
  * leaked secret, input that becomes code, a file Python cannot compile),
  * which is rare in real repos. So every dungeon with at least
  * CHAMPION_MIN_MONSTERS monsters and no true boss promotes its toughest
- * monster to a CHAMPION: the same species and brain, bigger, crowned and
- * tougher (the fight itself: src/game/entities/monsters/champion.ts).
+ * monster to a CHAMPION: the same species, bigger, crowned and tougher,
+ * with signature moves of its own (the fight itself:
+ * src/game/entities/monsters/championBrain.ts).
  *
  * A LAIR is a boss or a champion, with where it lives and how it is doing.
  * Buildings, the maps, the notice board, the town guide and the Codex all
@@ -14,6 +15,7 @@
  * for "was it beaten?") and never stored, so every place asks the same
  * question and gets the same answer.
  */
+import { GAME_CONFIG } from "@/game.config";
 import { definitionAt, type FileOutline } from "@/lib/analysis/outline";
 import { MONSTERS } from "@/lib/game/catalog";
 import { emptyProgress, findingState, type FindingState } from "@/lib/game/progress";
@@ -23,15 +25,16 @@ import type { AnalyzedFile, Finding, FindingCategory, RepoAnalysis, RepoProgress
 export const CHAMPION_MIN_MONSTERS = 4;
 
 /**
- * How a champion fights compared to its species: more HP (never below
- * `minHp`, so even a Dust Bunny champion is a real fight), a bigger body
- * (easier to hit; its contact reach stays the species' own) and better drops.
+ * How a champion compares to its species: more HP (never below `minHp`, so
+ * even a Dust Bunny champion is a real fight), a bigger body (easier to
+ * hit; its contact reach stays the species' own) and better drops. The
+ * numbers are set in src/game.config.ts (`champions`).
  */
 export const CHAMPION_STATS = {
-  hpMultiplier: 2,
-  minHp: 10,
+  hpMultiplier: GAME_CONFIG.champions.healthMultiplier,
+  minHp: GAME_CONFIG.champions.minimumHealth,
   sizeScale: 1.4,
-  coinMultiplier: 3,
+  coinMultiplier: GAME_CONFIG.champions.coinMultiplier,
 } as const;
 
 /** Which kinds of bug make the most notable champion when severities tie, most notable first. */

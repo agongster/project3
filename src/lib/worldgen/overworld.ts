@@ -7,7 +7,7 @@
  *   2. layout.ts    arrange each region's lots (buildings, lanterns, stumps) and streets
  *   3. packing.ts   put a pond and the regions around Town Square
  *   4. here         stamp everything onto one big map, inside a forest ring
- *   5. town.ts      furnish Town Square: fountain, well, wardrobe, notice board
+ *   5. town.ts      furnish Town Square: fountain, well, wardrobe, market stall, notice board
  *   6. water.ts     dig the pond and a little river flowing through it
  *   7. paths.ts     connect every region to the town with 2-wide roads
  *                   (bridges where they cross the river)

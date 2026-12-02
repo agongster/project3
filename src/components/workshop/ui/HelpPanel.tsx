@@ -10,7 +10,7 @@ import { ShortcutKeys } from "./bits";
 
 const STEPS = [
   { title: "Type freely", text: "Edit any file. Monsters appear in the gutter as you type, but nothing in the world changes yet." },
-  { title: "Save to make it real", text: "Save stores the file and checks it again. Bugs you fixed are defeated for good; new ones just join the dungeon." },
+  { title: "Save to make it real", text: "Save stores the file and checks it again. Bugs you fixed are defeated for good; new ones just join the dungeon. A bug whose monster still stands can't be saved away: beat the monster first." },
   { title: "Fix to finish them", text: "A monster beaten in a fight is only subdued: fixing its line finishes it and pays a reward. Auto-fix on a bug card can even do it for you." },
   { title: "Stuck? Ignore it", text: "Every bug card also has Ignore this bug: it adds # noqa so the checker skips that line. The monster leaves, but ignoring pays nothing." },
 ];

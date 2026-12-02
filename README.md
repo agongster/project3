@@ -69,7 +69,8 @@ A monster is one lint finding, and it takes two steps to beat it for good.
 | **Fixed** | The bug is gone from the saved code. The line turns gold. | Repo Health, the fix reward, the victory |
 | **Ignored** | "Ignore this bug" added `# noqa: CODE` to the line, so the checker skips it: the bug is still in the code. | Repo Health and the victory, but no reward |
 
-- Stand on a subdued monster's glowing line and press **E**: the Workshop opens on exactly that line. Fixing a line without fighting first is allowed.
+- Stand on a subdued monster's glowing line and press **E**: the Workshop opens on exactly that line.
+- **Both steps are needed, in that order.** While a monster still stands it guards its bug: its bug card keeps Auto-fix and Ignore shut, and the Workshop refuses to save a text that takes that bug out of the code ("Not saved: the Gremlin on line 12 still guards its bug…"). Fixing the code alone never defeats a monster. Bugs you wrote yourself are not guarded, so a typo can always be undone (`src/lib/game/guard.ts`, `ForgeGuard` in `src/lib/workspace/contract.ts`).
 - A dungeon is **quiet** when nothing in it is left to fight; its **end door** (in the last room) opens then, and the entrance works at all times. It is **purified** when its file has no bug left; only then does its chest appear.
 - **Repo Health** counts fixed and ignored bugs; subdued ones show as a lighter part of the bar. The victory screen needs every bug fixed or ignored, so the game cannot be finished by fighting alone.
 - **Nobody gets stuck:** every bug card in the Workshop has an **Auto-fix** button when Ruff offers a fix, and always **Ignore this bug**. The one exception is a syntax error, which cannot be ignored and has to be repaired by hand.
@@ -79,7 +80,27 @@ The rules live in `src/lib/game/progress.ts` (`findingState`, `isDungeonQuiet`, 
 
 **Two words differ between the screen and the code.** The player sees **Save** and **Ignore**; the code calls them `forge` and `seal` (so `forge` is never confused with the game's own save file in `localStorage`).
 
-**Bosses and champions.** A boss exists only where the code has a serious finding: a hardcoded secret, `eval`/`exec`/shell/pickle/SQL built from strings, a turned-off certificate check, or code Python cannot compile (`src/lib/analysis/rules.ts`). Some repos have several, some have none. A building that hides one carries a horned-skull badge and a pennant, and the maps and the notice board list them. A dungeon with at least four monsters and no boss crowns its toughest monster as a **champion** (`src/lib/game/champions.ts`). Ordinary monsters also vary: colour family by lint rule, small seeded differences in looks, and for about half of them one modifier such as Swift, Sturdy or Tiny (`monsterLooks.ts`, `monsterModifiers.ts`).
+**Bosses and champions.** A boss exists only where the code has a serious finding: a hardcoded secret, `eval`/`exec`/shell/pickle/SQL built from strings, a turned-off certificate check, or code Python cannot compile (`src/lib/analysis/rules.ts`). Some repos have several, some have none. A building that hides one carries a horned-skull badge and a pennant, and the maps and the notice board list them. A dungeon with at least four monsters and no boss crowns its toughest monster as a **champion** (`src/lib/game/champions.ts`): three times its species' health (at least 18 half-hearts), and a fight of its own on top of its species' attacks. Every few seconds it plays one of three signature moves, each with a warning on the floor and a short dizzy rest after it: a **crown burst** (a ring of slow orbs with gaps to slip through), **hunting marks** (floor marks dropped under the hero again and again) and a **charge** along a red lane. Below 60% health it is *riled* (a third move joins, moves come sooner); below 30% it is *enraged* (a second ring, more marks, and hits no longer pause it). The code is `src/game/entities/monsters/championBrain.ts` and `championMoves.ts`; the numbers are in the `champions` section of `src/game.config.ts`.
+
+**No one-shots without a powerful weapon.** A weapon with 3 or more damage counts as powerful (`attack.powerfulWeaponDamage` in `src/game.config.ts`). A blow from any other weapon that would defeat a monster still at full health leaves it hanging on with 1 half-heart ("HANGS ON!"), once per monster (`Monster.damageTaken`). The weakest monsters also have more health than before (Dust Bunny and Echo Bat 3, Todo Mite 2), and the bosses about a fifth more.
+
+Ordinary monsters also vary: colour family by lint rule, small seeded differences in looks, and for about half of them one modifier such as Swift, Sturdy or Tiny (`monsterLooks.ts`, `monsterModifiers.ts`).
+
+### The market stall (spending coins)
+
+Coins used to buy only wishes at the Wishing Well. The market stall in Town Square (press **E** in front of it) sells three shelves of things:
+
+| Shelf | What | Price |
+|---|---|---|
+| Supplies | **Health Potion**: press **Q** to heal 2 hearts; carry up to 3. **Phoenix Feather**: used up by itself when you would faint, and you stand back up with 3 hearts; carry 1. | 25 and 80 coins |
+| Training | **Vitality** (+1 heart), **Keen Eye** (+5% critical hits), **Quick Feet** (dash ready 10% sooner): three tiers each, kept for good. | 80, 160, 320 coins |
+| Today's stock | Four catalog items you do not own yet (the first is a weapon while one is left), bought outright instead of wished for. A restock costs 15 coins and is free each time you purify a dungeon while standing in it. | 40 / 120 / 300 / 700 coins by rarity |
+
+The rules are in `src/lib/game/shop.ts` (pure, tested in `tests/game/shop.test.ts`), drinking and reviving in `src/game/entities/supplies.ts`, the screen in `src/components/overlays/ShopOverlay.tsx`, and every price and limit in the `shop` section of `src/game.config.ts`.
+
+### The victory sequence
+
+When the last bug is fixed or ignored, the victory plays as a sequence of about ten seconds instead of a single panel: a flash and "THE LAND IS PURE!" on gold rays with fireworks; a parade in which the hero walks in and the monster species this repo had hop in as friends (champions and bosses last and bigger); a tally where each number counts up and the report-card grade is stamped on; then a rank medal (Apprentice Tidier, Bug Wrangler, Master Mender or Grand Purifier, from real fixes, chests opened and right fixes picked) and the buttons. A click, Enter, Space or Esc skips to the results, "Watch again" replays it, and with the system's reduced-motion setting the results appear at once. The code is `src/components/overlays/VictoryOverlay.tsx` and `src/components/overlays/parts/victory/` (timings in `sequence.ts`, the rank rule in `rank.ts`; tests in `tests/shell/victory.test.ts`).
 
 ### The Workshop (editing the code)
 
@@ -100,7 +121,8 @@ How it fits together: `src/lib/workspace/contract.ts` is the interface (`read`, 
 | WASD / arrow keys | Move |
 | Space / J / click | Attack |
 | Shift / K | Dash |
-| E / Enter | Interact (doors, chests, villagers, the Wishing Well); on a glowing line in a dungeon, open that line in the Workshop |
+| E / Enter | Interact (doors, chests, villagers, the Wishing Well, the market stall); on a glowing line in a dungeon, open that line in the Workshop |
+| Q | Drink a Health Potion (bought at the market stall) |
 | I or B | Bag |
 | C | Codex (the bug list) |
 | M | Big map (E switches to the repo treemap) |
@@ -125,7 +147,7 @@ How it fits together: `src/lib/workspace/contract.ts` is the interface (`read`, 
 | `src/game/art/` | All pixel art, generated by code (no image files). The hero is drawn in layers: `character.ts` composes `characterFace/Hair/Outfits/Back/Hats.ts`; `fontGlyphs.ts` is the canvas bitmap font |
 | `src/game/audio/` | All sound, synthesized with the Web Audio API (no audio files) |
 | `src/components/app/`, `screens/`, `hud/`, `character/` | React shell: title, hero creator (`character/LookEditor.tsx` with its tabs, presets and undo), loading screen, HUD |
-| `src/components/overlays/` | Chest reveal, Wishing Well, bag, codex, notice board, pause, wardrobe, victory |
+| `src/components/overlays/` | Chest reveal, Wishing Well, market stall, bag, codex, notice board, pause, wardrobe, the victory sequence |
 | `src/components/loading/` | "Bug Catch", the loading mini-game |
 | `src/components/workshop/` | The Workshop: the in-game code editor (CodeMirror 6), its explorer, bug cards, the "Saved!" summary and side panel; `quests/` holds the quest board |
 | `src/app/dev/*` | Developer pages, available only with `npm run dev` (a deployed site answers 404): `/dev/art`, `/dev/art2`, `/dev/audio`, `/dev/engine`, `/dev/ui`, `/dev/overlays`, `/dev/loading`, `/dev/analysis` |

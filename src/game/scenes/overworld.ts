@@ -201,6 +201,9 @@ export class OverworldScene implements Scene {
   }
 
   onResume(): void {
+    // The village is safe, so the hero is always at full health here: a heart
+    // just bought at the market stall (Vitality) or worn as a charm arrives full.
+    if (!this.game.player.fainted) this.game.player.restore(this.game.stats().maxHp);
     const path = this.pendingChest;
     this.pendingChest = null;
     if (!path || !getProgress(this.ctx.save.get(), this.ctx.repoKey).opened.includes(path)) return;

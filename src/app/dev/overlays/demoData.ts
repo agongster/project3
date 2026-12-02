@@ -6,6 +6,7 @@
 import type { OverlayRequest } from "@/components/overlays/types";
 import { defaultSave, withRepoProgress } from "@/lib/game";
 import type { RepoAnalysis, SaveData } from "@/lib/types";
+import { isTrivialInit } from "@/lib/worldgen/regions";
 
 /** Items the demo hero already found (besides the starter items every save has). */
 const DEMO_OWNED = ["bugNet", "rubberDuck", "refactorHammer", "hotCoffee", "luckyClover", "springBoots", "catEars", "duckling", "sparkleTrail"];
@@ -40,14 +41,47 @@ export function demoSave(analysis: RepoAnalysis, key: string): SaveData {
   });
 }
 
-/** The same save after every monster in the repo is defeated (for the victory screen). */
-export function allClearedSave(save: SaveData, analysis: RepoAnalysis, key: string): SaveData {
+/**
+ * The demo repo as it is at the victory: no bug is left in the code. Every
+ * finding moves to its file's `fixedFindings`, which is where the Workshop
+ * puts a bug once it is gone from the saved text.
+ */
+export function purifiedAnalysis(analysis: RepoAnalysis): RepoAnalysis {
+  return {
+    ...analysis,
+    files: analysis.files.map((file) =>
+      file.findings.length === 0 ? file : { ...file, findings: [], realFixes: file.findings.length, fixedFindings: file.findings },
+    ),
+  };
+}
+
+/** What `victory` pretends: a perfect run (no bug ignored, no chest left closed, plenty of right fixes picked). */
+const PERFECT_VICTORY = { sealed: 0, closedChests: 0, fixesPicked: 12 };
+/** What `victory-sealed` pretends: this many bugs were only ignored with `# noqa`, and this many chests are still closed. */
+export const SEALED_VICTORY = { sealed: 4, closedChests: 3, fixesPicked: 4 };
+
+/**
+ * The same save after every bug of `analysis` (the demo repo BEFORE
+ * `purifiedAnalysis`) is dealt with, for the victory screen: all fixed for
+ * real and every chest opened, unless `shortfall` says otherwise.
+ */
+export function allClearedSave(save: SaveData, analysis: RepoAnalysis, key: string, shortfall = PERFECT_VICTORY): SaveData {
   const buggy = analysis.files.filter((file) => file.findings.length > 0);
-  const defeated = buggy.flatMap((file) => file.findings.map((finding) => finding.id));
+  const bugIds = buggy.flatMap((file) => file.findings.map((finding) => finding.id));
+  // A near-empty __init__.py is only a lantern in the world: it has no chest to open.
+  const chests = analysis.files.filter((file) => !isTrivialInit(file)).map((file) => file.path);
+  const opened = chests.slice(0, chests.length - shortfall.closedChests);
   return withRepoProgress(
-    { ...save, xp: 560, stats: { ...save.stats, bugsSquashed: defeated.length, dungeonsCleared: buggy.length, chestsOpened: 14 } },
+    { ...save, xp: 560, stats: { ...save.stats, bugsSquashed: bugIds.length, dungeonsCleared: buggy.length, chestsOpened: opened.length, fixesPicked: shortfall.fixesPicked } },
     key,
-    { defeated, cleared: buggy.map((file) => file.path), opened: analysis.files.map((file) => file.path), milestones: [25, 50, 75, 100] },
+    {
+      defeated: bugIds,
+      cleared: buggy.map((file) => file.path),
+      opened,
+      milestones: [25, 50, 75, 100],
+      fixes: bugIds.slice(shortfall.sealed),
+      sealed: bugIds.slice(0, shortfall.sealed),
+    },
   );
 }
 
@@ -99,12 +133,14 @@ export function demoRequests(analysis: RepoAnalysis): Record<string, OverlayRequ
     "chest-missing": { kind: "chest", source: "clean-file", path: "nowhere/ghost.py" },
     gacha: { kind: "gacha" },
     "gacha-broke": { kind: "gacha" },
+    shop: { kind: "shop" },
     bag: { kind: "bag" },
     codex: { kind: "codex" },
     "codex-big": { kind: "codex" },
     "codex-focus": { kind: "codex", focusFindingId: boss?.id },
     board: { kind: "board" },
     victory: { kind: "victory" },
+    "victory-sealed": { kind: "victory" },
   };
   if (boss) requests.bugcard = { kind: "bugCard", finding: boss };
   if (elite) requests.finisher = { kind: "finisher", finding: elite };

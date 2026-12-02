@@ -16,6 +16,7 @@ import { MONSTERS } from "@/lib/game/catalog";
 import { definitionAt, type FileOutline } from "@/lib/analysis/outline";
 import { traitBehaviour, type TraitBehaviour } from "@/lib/analysis/traits";
 import { firstName, mutableDefault, noodleCount, noteText, secretTag, undefinedName, unusedTag } from "@/lib/analysis/traitNames";
+import { hashString } from "@/lib/rng";
 import type { Finding, MonsterSpawn } from "@/lib/types";
 import type { MonsterWorld } from "../brain";
 import { createBrain } from "../brains";
@@ -54,7 +55,7 @@ export function createBodies(spawn: MonsterSpawn, finding: Finding, world: Monst
   const behaviour = traitBehaviour(finding);
   const twins = behaviour === "echoTwin" && !plan.champion ? echoBodies(spawn, finding, world, setup, plan) : null;
   if (twins) return twins;
-  return [new Monster(spawn, finding, createBrain(spawn.kind, plan.champion), world, { trait: createTrait(behaviour, finding, spawn, setup), plan })];
+  return [new Monster(spawn, finding, createBrain(spawn.kind, plan.champion, hashString(finding.id)), world, { trait: createTrait(behaviour, finding, spawn, setup), plan })];
 }
 
 /** A bat and its echo, splitting the finding's HP; the echo never hurts. Null when it can't have one. */

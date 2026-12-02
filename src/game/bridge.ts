@@ -64,7 +64,9 @@ export type SfxName =
   | "splash" // wishing-well coin toss
   | "error"
   | "catch" // loading mini-game
-  | "victory";
+  | "victory"
+  | "firework" // one burst in the victory sequence
+  | "stamp"; // the grade stamped on the victory report card
 
 export type MusicTrack = "title" | "overworld" | "dungeon" | "boss" | "loading" | "victory";
 
@@ -138,6 +140,8 @@ export type GameEvent =
   | { type: "chest"; source: "clean-file" | "dungeon-clear"; path: string }
   /** (pauses) The player used the Wishing Well. */
   | { type: "gacha" }
+  /** (pauses) The player used the market stall (the coin shop). */
+  | { type: "shop" }
   /** (pauses) The player used the wardrobe. */
   | { type: "wardrobe" }
   /** (pauses) The player read the notice board (repo stats). */

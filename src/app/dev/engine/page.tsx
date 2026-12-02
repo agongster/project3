@@ -32,7 +32,7 @@ import { generateDungeon, generateOverworld } from "@/lib/worldgen";
 import type { SaveData, Store, ThemeId } from "@/lib/types";
 
 /** Events after which the real UI would show an overlay (the engine paused itself). */
-const PAUSING: ReadonlySet<GameEvent["type"]> = new Set(["chest", "gacha", "wardrobe", "board", "dialog", "workshop", "bugCard", "finisher", "menu", "victory"]);
+const PAUSING: ReadonlySet<GameEvent["type"]> = new Set(["chest", "gacha", "shop", "wardrobe", "board", "dialog", "workshop", "bugCard", "finisher", "menu", "victory"]);
 const AUTO_RESUME_MS = 400;
 const LOG_LENGTH = 10;
 

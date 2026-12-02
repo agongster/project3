@@ -300,6 +300,22 @@ export const SFX: Record<SfxName, Layer[]> = {
     noise({ filter: "highpass", freq: 4000, at: 0.96, dur: 0.6, vol: 0.08 }),
   ],
 
+  /** One firework of the victory sequence: a soft boom, a crackle fading out and three tiny glints. */
+  firework: [
+    tone({ wave: "sine", freq: 150, to: 60, dur: 0.16, vol: 0.3 }),
+    noise({ filter: "lowpass", freq: 2400, to: 500, dur: 0.22, vol: 0.2 }),
+    noise({ filter: "highpass", freq: 5000, at: 0.08, attack: 0.03, dur: 0.4, vol: 0.07 }),
+    ...arp(["E7", "C7", "G7"], { wave: "triangle", at: 0.1, step: 0.09, dur: 0.1, vol: 0.04 }),
+  ],
+
+  /** A rubber stamp slammed on paper (the grade on the victory report card): a dry thud and a papery slap. */
+  stamp: [
+    tone({ wave: "sine", freq: 170, to: 50, dur: 0.16, vol: 0.5 }),
+    tone({ wave: "square", freq: 110, to: 70, dur: 0.07, vol: 0.12, filter: { type: "lowpass", freq: 700 } }),
+    noise({ filter: "lowpass", freq: 1800, to: 300, dur: 0.12, vol: 0.35 }),
+    noise({ filter: "highpass", freq: 3000, at: 0.02, dur: 0.05, vol: 0.1 }),
+  ],
+
   // ── Silly & mini-game ────────────────────────────────────────
   /** Rubber duck: nasal saw through a narrow band-pass, wobbling and dropping. */
   quack: [

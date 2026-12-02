@@ -94,13 +94,15 @@ interface ModalProps {
   label: string;
   /** Set false for overlays that must be finished (e.g. mid-reveal). */
   dismissable?: boolean;
+  /** Set false when the overlay darkens the game itself (the victory screen, whose fireworks play on its own dim layer). */
+  dim?: boolean;
 }
 
 /**
  * A centred pixel panel on a dimmed backdrop. Traps Escape, focuses itself so
  * keyboard input goes to the overlay instead of the game.
  */
-export function Modal({ children, onClose, className, tone = "cream", label, dismissable = true }: ModalProps) {
+export function Modal({ children, onClose, className, tone = "cream", label, dismissable = true, dim = true }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -121,7 +123,7 @@ export function Modal({ children, onClose, className, tone = "cream", label, dis
 
   return (
     <div
-      className="anim-fade-in absolute inset-0 z-40 flex items-center justify-center bg-[#120d24]/70 p-4"
+      className={cx("anim-fade-in absolute inset-0 z-40 flex items-center justify-center p-4", dim && "bg-[#120d24]/70")}
       onMouseDown={(event) => {
         if (dismissable && onClose && event.target === event.currentTarget) onClose();
       }}

@@ -1,5 +1,5 @@
 /**
- * Public API of the game-state logic (save store, reducers, gacha, loot,
+ * Public API of the game-state logic (save store, reducers, gacha, shop, loot,
  * derived stats, checklist export). Everything here is framework-free.
  *
  * Not re-exported on purpose:
@@ -105,6 +105,32 @@ export {
 } from "@/lib/game/loot";
 export type { ChestInput, ChestLoot, ChestSource, ChestTier } from "@/lib/game/loot";
 
+// The market stall: supplies, training and today's stock, all bought with coins.
+export {
+  RESTOCK_COST,
+  SUPPLIES,
+  TRAININGS,
+  TRAINING_TIERS,
+  burnFeather,
+  buyStockItem,
+  buySupply,
+  buyTraining,
+  drinkPotion,
+  freeRestock,
+  itemPrice,
+  restock,
+  restockRefusal,
+  shopOf,
+  shopStock,
+  stockRefusal,
+  supplyCount,
+  supplyRefusal,
+  trainingCost,
+  trainingRefusal,
+  trainingTier,
+} from "@/lib/game/shop";
+export type { Refusal, StockEntry, SupplyDef, SupplyId, TrainingDef } from "@/lib/game/shop";
+
 export { buildChecklist } from "@/lib/game/checklist";
 
 // Seal scrolls: accepting a finding with `# noqa` (dealt with, but no fix reward).
@@ -114,6 +140,9 @@ export type { ForgeSeals, SealPlan } from "@/lib/game/seal";
 // One-time teaching moments (the first monster subdued in a save).
 export { markTaught, wasTaught } from "@/lib/game/lessons";
 export type { LessonId } from "@/lib/game/lessons";
+
+// "Beat the monster first": a bug can only be fixed once its monster was beaten in a fight (asked before every save).
+export { guardRefusal, guardedFindings, isGuarded } from "@/lib/game/guard";
 
 // What saving code in the Workshop pays and how it moves progress (src/lib/workspace forges, this pays).
 export { FIX_COIN_MULTIPLIER, FIX_XP_MULTIPLIER, applyForge, fixCoins, fixXp } from "@/lib/game/forge";

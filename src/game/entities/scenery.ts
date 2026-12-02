@@ -19,7 +19,7 @@ export const PROP_FRAME_SEC = 0.16;
 const HERO_BOX = { dx: -7, dy: -22, w: 14, h: 22 };
 /** Flame height above the anchor of a wall-sconce torch (see art/dungeonProps.ts torchArt). */
 const SCONCE_FLAME_DY = -12;
-const TALL_KINDS: ReadonlySet<PropKind> = new Set<PropKind>(["tree", "treeAlt", "lamp", "fountain", "board", "wardrobe", "well"]);
+const TALL_KINDS: ReadonlySet<PropKind> = new Set<PropKind>(["tree", "treeAlt", "lamp", "fountain", "board", "wardrobe", "well", "stall"]);
 
 /** True when a sprite drawn with its anchor at (x, y) hides the hero standing behind it. */
 export function hidesHero(sprite: Sprite, x: number, y: number, hero: { x: number; y: number }): boolean {

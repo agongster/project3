@@ -43,10 +43,12 @@ interface BugCardProps {
   /** What the seal scroll would do for a finding (the edit, or why it can't). */
   sealPlan: (live: LiveFinding) => SealPlan;
   onUseSeal: (live: LiveFinding) => void;
+  /** True while the bug's monster still stands: both scrolls stay shut until it is beaten in a fight. */
+  isGuarded: (live: LiveFinding) => boolean;
   onClose: () => void;
 }
 
-export function BugCard({ findings, anchor, fixReady, onUseFix, sealPlan, onUseSeal, onClose }: BugCardProps) {
+export function BugCard({ findings, anchor, fixReady, onUseFix, sealPlan, onUseSeal, isGuarded, onClose }: BugCardProps) {
   const [index, setIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const frame = useTicker(FRAME_MS);
@@ -56,6 +58,7 @@ export function BugCard({ findings, anchor, fixReady, onUseFix, sealPlan, onUseS
   if (!live) return null;
   const { finding, quickFix } = live;
   const seal = sealPlan(live);
+  const guarded = isGuarded(live);
   const monster = MONSTERS[finding.monster];
   const severity = SEVERITY_INFO[finding.severity];
 
@@ -111,16 +114,21 @@ export function BugCard({ findings, anchor, fixReady, onUseFix, sealPlan, onUseS
         <div className="ws-scrolls">
           <div className="ws-scroll-buttons">
             {quickFix && (
-              <PixelButton tone={quickFix.safe ? "gold" : "rose"} small disabled={!fixReady} onClick={() => onUseFix(quickFix)} data-autofocus>
+              <PixelButton tone={quickFix.safe ? "gold" : "rose"} small disabled={!fixReady || guarded} onClick={() => onUseFix(quickFix)} data-autofocus>
                 Auto-fix <KeyCap>Enter</KeyCap>
               </PixelButton>
             )}
             {seal.ok && (
-              <PixelButton tone="cream" small disabled={!fixReady} onClick={() => onUseSeal(live)} title={`Adds "${sealComment(finding.code)}" to line ${seal.line}, so the checker skips this bug`}>
+              <PixelButton tone="cream" small disabled={!fixReady || guarded} onClick={() => onUseSeal(live)} title={`Adds "${sealComment(finding.code)}" to line ${seal.line}, so the checker skips this bug`}>
                 Ignore this bug
               </PixelButton>
             )}
           </div>
+          {guarded && (
+            <p className="ws-unsafe" role="note">
+              ⚔ Its monster still stands guard. Beat it in the dungeon first: then this bug can be fixed.
+            </p>
+          )}
           {quickFix ? (
             <p className="ws-fix-title">
               {clip(quickFix.title, MAX_MESSAGE_LENGTH)}

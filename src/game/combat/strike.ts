@@ -49,6 +49,8 @@ export function strike(ctx: SceneContext, target: Hittable, opts: StrikeOptions)
     knockbackY: Math.sin(angle) * opts.knockback,
     crit,
     source: opts.source,
+    // Judged on the weapon's own damage, before the crit: a lucky twig is still a twig.
+    light: opts.damage < GAME_CONFIG.attack.powerfulWeaponDamage,
   });
   ctx.game.combo.hit();
 

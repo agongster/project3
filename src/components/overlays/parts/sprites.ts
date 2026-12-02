@@ -7,11 +7,13 @@
  * without crashing server rendering. The art module caches every sprite, so
  * calling these on every render is cheap.
  */
-import { WALK_CYCLE, getAtlas, renderCharacter, spriteToDataUrl } from "@/game/art";
+import { WALK_CYCLE, championCrownSprite, getAtlas, renderCharacter, spriteToDataUrl } from "@/game/art";
 import type { Facing, Sprite } from "@/game/art";
 import { itemIcon } from "@/game/art/items";
 import { MONSTER_FRAMES, monsterSprite } from "@/game/art/monsters";
 import { PET_FRAMES, petSprite } from "@/game/art/pets";
+import { shopIcon } from "@/game/art/shopIcons";
+import type { ShopIconName } from "@/game/art/shopIcons";
 import { uiSprite } from "@/game/art/ui";
 import type { UiSpriteName } from "@/game/art/ui";
 import { MONSTERS } from "@/lib/game/catalog";
@@ -55,6 +57,11 @@ export function lookFromId(id: string, kind: MonsterKind): MonsterLook {
   return lookOf({ id, code: codeFromId(id), monster: kind, severity: MONSTERS[kind].severity });
 }
 
+/** The small gold crown a champion wears on its head. `frame` counts up forever (a glint moves across it). */
+export function crownSprite(frame: number): Sprite | null {
+  return canPaint() ? championCrownSprite(frame) : null;
+}
+
 // ───────────────────────────── UI icons ─────────────────────────────
 
 /** A small UI sprite (coin, star, sparkle, chest, checkmark …). */
@@ -72,6 +79,11 @@ export function itemSprite(id: string): Sprite | null {
 /** One frame of a pet (facing right). `frame` counts up forever; it wraps onto the pet's frames. */
 export function petFrame(id: string, frame: number): Sprite | null {
   return canPaint() ? petSprite(id, frame % PET_FRAMES) : null;
+}
+
+/** The 16×16 icon of a market-stall supply or training. */
+export function shopSprite(name: ShopIconName): Sprite | null {
+  return canPaint() ? shopIcon(name) : null;
 }
 
 // ───────────────────────────── Props ─────────────────────────────

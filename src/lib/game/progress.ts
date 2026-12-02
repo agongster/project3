@@ -46,6 +46,9 @@ export const HEALTH_MILESTONES: readonly { percent: number; coins: number }[] = 
   { percent: 100, coins: 150 },
 ];
 
+/** What one tier of each market-stall training gives (the tiers bought are in `save.shop`). */
+const TRAINING = GAME_CONFIG.shop;
+
 /** The highest level in LEVEL_XP. */
 export const MAX_LEVEL = LEVEL_XP.length;
 
@@ -119,6 +122,7 @@ export interface PlayerStats {
  *  - the dash cooldown multipliers are multiplied together (two halvings = a quarter),
  *  - regen uses the fastest charm,
  *  - crit chances are added but capped at 100%.
+ * The training tiers bought at the market stall are added last, the same way.
  * Items that are equipped but not owned (a hand-edited save) are ignored.
  */
 export function playerStats(save: SaveData): PlayerStats {
@@ -167,6 +171,14 @@ export function playerStats(save: SaveData): PlayerStats {
         thorns += charm.value;
         break;
     }
+  }
+
+  // Training bought at the market stall (src/lib/game/shop.ts): every tier adds the same fixed step.
+  const training = save.shop?.training;
+  if (training) {
+    maxHp += training.vitality * TRAINING.vitalityHealthPerTier;
+    critChance = Math.min(1, critChance + training.keenEye * TRAINING.keenEyeCritPerTier);
+    dashCooldownMult *= 1 - training.quickFeet * TRAINING.quickFeetCooldownCutPerTier;
   }
 
   const weaponId = owned.has(save.equipped.weapon) ? save.equipped.weapon : STARTER_WEAPON;

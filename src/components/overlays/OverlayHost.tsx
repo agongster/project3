@@ -13,6 +13,7 @@ import DialogOverlay from "./DialogOverlay";
 import FinisherOverlay from "./FinisherOverlay";
 import GachaOverlay from "./GachaOverlay";
 import PauseOverlay from "./PauseOverlay";
+import ShopOverlay from "./ShopOverlay";
 import VictoryOverlay from "./VictoryOverlay";
 import WardrobeOverlay from "./WardrobeOverlay";
 import type { OverlayContext, OverlayRequest } from "./types";
@@ -30,6 +31,8 @@ export function OverlayHost({ request, ctx }: Props) {
       return <ChestOverlay key={`${request.source}:${request.path}`} request={request} ctx={ctx} />;
     case "gacha":
       return <GachaOverlay request={request} ctx={ctx} />;
+    case "shop":
+      return <ShopOverlay request={request} ctx={ctx} />;
     case "bag":
       return <BagOverlay request={request} ctx={ctx} />;
     case "wardrobe":

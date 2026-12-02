@@ -1,5 +1,5 @@
 /**
- * Town Square's furniture: the fountain in the middle of the plaza, the three
+ * Town Square's furniture: the fountain in the middle of the plaza, the four
  * interactive landmarks, benches, lamps and the player's spawn point.
  *
  * The plaza is always PLAZA_W × PLAZA_H (17 × 9) tiles, so the furniture has
@@ -9,7 +9,8 @@
  *     row 1   lamp ............ board (cx) ............ lamp
  *     row 2   ...... well (cx-5) ............. wardrobe (cx+5) ......
  *     row 3          (front tiles where the player stands to interact)
- *     row 4                     fountain (cx)
+ *     row 4                     fountain (cx) .. market stall (cx+3)
+ *     row 5                                          (its front tile)
  *     row 6   promenade: spawn (cx); east/west roads enter on this row
  *     row 7   lamp ... bench (cx-3) ......... bench (cx+3) ... lamp
  *     row 8   ring walkway
@@ -20,7 +21,7 @@ import { PLAZA_PROMENADE_ROW } from "./layout";
 
 export interface TownSquare {
   spawn: Point;
-  /** Tiles directly south of the well, wardrobe, board and fountain. */
+  /** Tiles directly south of the well, wardrobe, market stall, board and fountain. */
   landmarkFronts: Point[];
 }
 
@@ -53,6 +54,8 @@ export function furnishTownSquare(canvas: WorldCanvas, plaza: Rect): TownSquare 
   landmark("board", cx, top + 1);
   landmark("well", cx - 5, top + 2);
   landmark("wardrobe", cx + 5, top + 2);
+  // The market stall stands right of the fountain, one step up from the promenade the hero spawns on.
+  landmark("stall", cx + 3, top + 4);
 
   const spawn = { x: cx, y: top + PLAZA_PROMENADE_ROW };
 

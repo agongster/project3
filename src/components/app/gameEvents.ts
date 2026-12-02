@@ -19,6 +19,8 @@ export function overlayForEvent(event: GameEvent): OverlayRequest | null {
       return { kind: "chest", source: event.source, path: event.path };
     case "gacha":
       return { kind: "gacha" };
+    case "shop":
+      return { kind: "shop" };
     case "wardrobe":
       return { kind: "wardrobe" };
     case "board":

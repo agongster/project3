@@ -29,7 +29,7 @@ import { createStore } from "@/lib/game";
 import { chooseBounties } from "@/lib/game/bounties";
 import { mulberry32 } from "@/lib/rng";
 import type { RepoAnalysis, SaveData, Store } from "@/lib/types";
-import { allClearedSave, demoRequests, demoSave, withGradeCFile, withManyFindings } from "./demoData";
+import { SEALED_VICTORY, allClearedSave, demoRequests, demoSave, purifiedAnalysis, withGradeCFile, withManyFindings } from "./demoData";
 
 declare global {
   interface Window {
@@ -70,6 +70,8 @@ interface Demo {
   gradeC: RepoAnalysis;
   /** ≈ 550 findings (for `codex-big`). */
   big: RepoAnalysis;
+  /** Every bug gone from the code (for `victory` and `victory-sealed`). */
+  purified: RepoAnalysis;
   key: string;
   store: Store<SaveData>;
   requests: Record<string, OverlayRequest>;
@@ -83,13 +85,22 @@ interface ActiveOverlay {
   request: OverlayRequest;
 }
 
-/** Looks up a shortcut and prepares the save it needs (victory = everything defeated, gacha-broke = almost no coins). */
+/** Looks up a shortcut and prepares the save it needs (victory = every bug fixed, victory-sealed = some only ignored, gacha-broke = almost no coins). */
 function prepareOverlay(demo: Demo, name: string): ActiveOverlay | null {
   const request = demo.requests[name];
   if (!request) return null;
   if (name === "victory") demo.store.set((save) => allClearedSave(save, demo.analysis, demo.key));
+  if (name === "victory-sealed") demo.store.set((save) => allClearedSave(save, demo.analysis, demo.key, SEALED_VICTORY));
   if (name === "gacha-broke") demo.store.set((save) => ({ ...save, coins: BROKE_COINS }));
   return { name, request };
+}
+
+/** The analysis a shortcut's overlay sees: a variant of the demo repo for a few of them, the plain one for the rest. */
+function analysisFor(demo: Demo, name: string | undefined): RepoAnalysis {
+  if (name === "chest-c") return demo.gradeC;
+  if (name === "codex-big") return demo.big;
+  if (name === "victory" || name === "victory-sealed") return demo.purified;
+  return demo.analysis;
 }
 
 export default function OverlayDevPage() {
@@ -113,6 +124,7 @@ export default function OverlayDevPage() {
         analysis,
         gradeC: withGradeCFile(analysis),
         big: withManyFindings(analysis),
+        purified: purifiedAnalysis(analysis),
         key,
         store: createStore(demoSave(analysis, key)),
         requests: demoRequests(analysis),
@@ -152,7 +164,7 @@ export default function OverlayDevPage() {
   }
 
   const ctx: OverlayContext = {
-    analysis: active?.name === "chest-c" ? demo.gradeC : active?.name === "codex-big" ? demo.big : demo.analysis,
+    analysis: analysisFor(demo, active?.name),
     repoKey: demo.key,
     save: demo.store,
     audio: lazyAudio,

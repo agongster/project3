@@ -2,8 +2,9 @@
  * Which brain each monster gets: one per archetype (see MONSTERS in
  * catalog.ts), and for bosses the shared boss frame with that boss's moves.
  * A champion (champion.ts) gets its species' brain with one move sharpened
- * where the archetype has an obvious one: aimed hops, a double lunge, a
- * double swoop, a fan of three globs, a wider flail.
+ * where the archetype has an obvious one (aimed hops, a double lunge, a
+ * double swoop, a fan of three globs, a wider flail), wrapped in a
+ * ChampionBrain that adds signature moves and phases (championBrain.ts).
  */
 import { MONSTERS } from "@/lib/game/catalog";
 import type { MonsterKind } from "@/lib/types";
@@ -11,6 +12,7 @@ import { AmbusherBrain } from "./ambusher";
 import { BlinkerBrain } from "./blinker";
 import { BossBrain, type BossMove } from "./boss";
 import type { Brain } from "./brain";
+import { ChampionBrain } from "./championBrain";
 import { ChaserBrain } from "./chaser";
 import { OrbFanMove, TailSweepMove } from "./evalSerpent";
 import { FlutterBrain } from "./flutter";
@@ -35,8 +37,18 @@ function bossMoves(kind: MonsterKind): BossMove[] {
   }
 }
 
-/** A fresh brain for one monster (brains hold per-monster state, so never share them). */
-export function createBrain(kind: MonsterKind, champion = false): Brain {
+/**
+ * A fresh brain for one monster (brains hold per-monster state, so never
+ * share them). A champion's species brain is wrapped in a ChampionBrain,
+ * which adds its signature moves; `seed` picks which of them comes first.
+ */
+export function createBrain(kind: MonsterKind, champion = false, seed = 0): Brain {
+  const species = speciesBrain(kind, champion);
+  return champion && MONSTERS[kind].archetype !== "boss" ? new ChampionBrain(species, seed) : species;
+}
+
+/** The brain of the monster's archetype. */
+function speciesBrain(kind: MonsterKind, champion: boolean): Brain {
   switch (MONSTERS[kind].archetype) {
     case "hopper":
       return new HopperBrain(champion);
